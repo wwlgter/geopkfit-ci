@@ -1,100 +1,93 @@
 import router from '@system.router';
-import { LEVELS, drawQuestions } from '../../common/bank';
+import { drawQuestions } from '../../common/bank';
+import { getCfg } from '../../common/store';
+import { getQuestions, setQuestions, clearQuestions, setResult } from '../../common/session';
 import { vibrate } from '../../common/util';
-import { getLevel, setResult } from '../../common/session';
 
-var FEEDBACK_MS = 1500;
+/* 不使用任何 setTimeout / setInterval：
+   真机实测定时器在 Lite 运行时里不可靠，全部改成「点一下走一步」。 */
 var LETTERS = ['A', 'B', 'C', 'D'];
+var SP = '\u3000';
 
-var OPT_NORMAL = '#16203a';
-var OPT_RIGHT = '#14532d';
+var OPT_NORMAL = '#18233d';
+var OPT_RIGHT = '#17573a';
 var OPT_WRONG = '#5c1a24';
-var OPT_DIM = '#121a2e';
-var T_NORMAL = '#6fd08c';
-var T_WARN = '#ffb454';
-var T_DANGER = '#ff5f6d';
-var FB_OK = '#6fd08c';
+var OPT_DIM = '#101828';
+var FB_OK = '#35d07f';
 var FB_BAD = '#ff6b7a';
+var FB_IDLE = '#93a5c9';
 
 export default {
     data: {
         stage: 'loading',
-        loadText: '正在载入题库…',
-        progText: '载入中',
-        timeText: '',
-        timerColor: '#6fd08c',
-        progPct: 0,
+        loadText: '正在准备题目…',
+        progText: '',
+        barW: '0%',
         stem: '',
         material: '',
-        fig: '',
         explain: '',
-        o1: '', o2: '', o3: '', o4: '',
-        bg1: '#16203a', bg2: '#16203a', bg3: '#16203a', bg4: '#16203a',
+        oa: '',
+        ob: '',
+        oc: '',
+        od: '',
+        bg1: '#18233d',
+        bg2: '#18233d',
+        bg3: '#18233d',
+        bg4: '#18233d',
         fbText: '',
-        fbColor: '#8fa0c4'
+        fbColor: '#93a5c9',
+        answered: false
     },
 
     onInit: function () {
         this.qs = [];
         this.idx = 0;
-        this.score = 0;
         this.correct = 0;
         this.wrongs = [];
         this.answered = false;
-        this.timeLeft = 0;
-        this.lv = LEVELS[getLevel()] || LEVELS.b;
-        this.load();
-    },
 
-    onShow: function () {
-        if (this.stage === 'play' && !this._tick) {
-            this.startTick();
+        var pre = getQuestions();
+        if (pre && pre.length) {
+            this.qs = pre;
+            this.stage = 'play';
+            this.render();
+        } else {
+            this.load();
         }
     },
 
-    onHide: function () {
-        this.stopTick();
-    },
-
-    onDestroy: function () {
-        this.stopTick();
-    },
-
-    /* ---------- 载入 ---------- */
     load: function () {
         var self = this;
         this.stage = 'loading';
-        this.loadText = '正在载入「' + this.lv.name + '」题库…';
-
-        drawQuestions(this.lv.key, function (err, list) {
-            if (err || !list || !list.length) {
-                self.loadText = '题库载入失败，请右滑返回重试';
+        this.loadText = '正在准备题目…';
+        drawQuestions(function (err, qs) {
+            if (err || !qs || !qs.length) {
+                self.loadText = '题库读取失败，请退出后重试';
                 return;
             }
-            self.qs = list;
+            setQuestions(qs);
+            self.qs = qs;
             self.stage = 'play';
             self.render();
         });
     },
 
-    /* ---------- 渲染当前题 ---------- */
     render: function () {
         var q = this.qs[this.idx];
         if (!q) { this.finish(); return; }
 
         this.answered = false;
         this.fbText = '';
-        this.fbColor = '#8fa0c4';
+        this.fbColor = FB_IDLE;
         this.explain = '';
 
-        this.stem = q.stem;
         this.material = q.material || '';
-        this.fig = q.fig || '';
+        this.stem = q.stem;
 
-        this.o1 = q.options[0] || '';
-        this.o2 = q.options[1] || '';
-        this.o3 = q.options[2] || '';
-        this.o4 = q.options[3] || '';
+        this.oa = LETTERS[0] + SP + q.options[0];
+        this.ob = LETTERS[1] + SP + q.options[1];
+        this.oc = LETTERS[2] + SP + q.options[2];
+        this.od = LETTERS[3] + SP + q.options[3];
 
         this.bg1 = OPT_NORMAL;
         this.bg2 = OPT_NORMAL;
@@ -102,107 +95,54 @@ export default {
         this.bg4 = OPT_NORMAL;
 
         this.progText = '第 ' + (this.idx + 1) + ' / ' + this.qs.length + ' 题';
-        this.progPct = Math.round((this.idx) / this.qs.length * 100);
-
-        this.timeLeft = this.lv.time;
-        this.updateTimerText();
-        this.startTick();
+        this.barW = Math.round(this.idx / this.qs.length * 100) + '%';
     },
 
-    updateTimerText: function () {
-        this.timeText = this.timeLeft + 's';
-        if (this.timeLeft <= 3) {
-            this.timerColor = T_DANGER;
-        } else if (this.timeLeft <= 7) {
-            this.timerColor = T_WARN;
-        } else {
-            this.timerColor = T_NORMAL;
-        }
-    },
-
-    /* ---------- 计时 ---------- */
-    startTick: function () {
-        var self = this;
-        this.stopTick();
-        this._tick = setInterval(function () {
-            if (self.answered) { return; }
-            self.timeLeft--;
-            if (self.timeLeft <= 0) {
-                self.timeLeft = 0;
-                self.updateTimerText();
-                self.stopTick();
-                self.submit(-1);
-                return;
-            }
-            self.updateTimerText();
-        }, 1000);
-    },
-
-    stopTick: function () {
-        if (this._tick) {
-            clearInterval(this._tick);
-            this._tick = null;
-        }
-    },
-
-    /* ---------- 作答 ---------- */
     choose: function (i) {
         if (this.answered || this.stage !== 'play') { return; }
         this.submit(i);
     },
 
     submit: function (picked) {
-        if (this.answered) { return; }
-        this.answered = true;
-        this.stopTick();
-
         var q = this.qs[this.idx];
         var ans = q.answer;
         var ok = (picked === ans);
 
-        /* 高亮 */
+        this.answered = true;
+        this.barW = Math.round((this.idx + 1) / this.qs.length * 100) + '%';
+
         if (ok) {
             this.bg1 = (ans === 0) ? OPT_RIGHT : OPT_DIM;
             this.bg2 = (ans === 1) ? OPT_RIGHT : OPT_DIM;
             this.bg3 = (ans === 2) ? OPT_RIGHT : OPT_DIM;
             this.bg4 = (ans === 3) ? OPT_RIGHT : OPT_DIM;
+            this.correct++;
+            this.fbText = '回答正确';
+            this.fbColor = FB_OK;
+            vibrate('soft');
         } else {
             this.bg1 = (ans === 0) ? OPT_RIGHT : (picked === 0 ? OPT_WRONG : OPT_DIM);
             this.bg2 = (ans === 1) ? OPT_RIGHT : (picked === 1 ? OPT_WRONG : OPT_DIM);
             this.bg3 = (ans === 2) ? OPT_RIGHT : (picked === 2 ? OPT_WRONG : OPT_DIM);
             this.bg4 = (ans === 3) ? OPT_RIGHT : (picked === 3 ? OPT_WRONG : OPT_DIM);
-        }
-
-        /* 计分 */
-        if (ok) {
-            this.correct++;
-            this.score += this.lv.score;
-            this.fbText = '✓ 答对了  +' + this.lv.score;
-            this.fbColor = FB_OK;
-            vibrate('soft');
-        } else {
-            this.fbText = '✗ 答错了　正确答案 ' + LETTERS[ans]
-                + (picked < 0 ? '（超时）' : '');
+            this.fbText = '回答错误　答案 ' + LETTERS[ans];
             this.fbColor = FB_BAD;
             vibrate('normal');
             this.wrongs.push({
                 stem: q.stem,
                 kp: q.knowledge || '',
-                picked: picked < 0 ? '超时' : LETTERS[picked],
-                answer: LETTERS[ans],
-                answerText: q.options[ans]
+                picked: LETTERS[picked],
+                answer: LETTERS[ans]
             });
         }
 
-        if (q.explain) { this.explain = q.explain; }
-
-        var self = this;
-        setTimeout(function () {
-            self.next();
-        }, FEEDBACK_MS);
+        if (getCfg().explain === 1 && q.explain) {
+            this.explain = q.explain;
+        }
     },
 
     next: function () {
+        if (!this.answered) { return; }
         this.idx++;
         if (this.idx >= this.qs.length) {
             this.finish();
@@ -211,19 +151,20 @@ export default {
         this.render();
     },
 
-    /* ---------- 结算 ---------- */
+    quit: function () {
+        clearQuestions();
+        router.back();
+    },
+
     finish: function () {
-        this.stopTick();
         var total = this.qs.length;
-        var full = total * this.lv.score;
         setResult({
-            levelName: this.lv.name,
-            score: this.score,
-            full: full,
             correct: this.correct,
             total: total,
+            acc: total ? Math.round(this.correct / total * 100) : 0,
             wrongs: this.wrongs
         });
+        clearQuestions();
         this.qs = null;
         router.replace({ uri: 'pages/result/index' });
     }

@@ -1,43 +1,50 @@
 import router from '@system.router';
-import { getResult, getLevel } from '../../common/session';
+import { getResult, clearResult } from '../../common/session';
 import { vibrate } from '../../common/util';
 
 export default {
     data: {
-        levelName: '',
-        score: 0,
-        full: 0,
+        acc: 0,
         correct: 0,
         total: 0,
-        acc: 0,
+        grade: '',
         kpText: ''
     },
 
     onInit: function () {
         var r = getResult();
         if (!r) {
-            this.levelName = '暂无成绩';
+            this.kpText = '没有成绩数据，回首页重新开始';
             return;
         }
-        this.levelName = r.levelName;
-        this.score = r.score;
-        this.full = r.full;
+        this.acc = r.acc;
         this.correct = r.correct;
         this.total = r.total;
-        this.acc = r.total ? Math.round(r.correct * 100 / r.total) : 0;
 
-        /* 错题考点汇总（去重，最多 8 个） */
-        var seen = {};
-        var parts = [];
-        var ws = r.wrongs || [];
-        for (var i = 0; i < ws.length && parts.length < 8; i++) {
-            var k = ws[i].kp || '';
-            if (k && !seen[k]) {
-                seen[k] = 1;
-                parts.push(k);
-            }
+        if (r.acc >= 90) {
+            this.grade = '非常稳';
+        } else if (r.acc >= 75) {
+            this.grade = '不错';
+        } else if (r.acc >= 60) {
+            this.grade = '继续加油';
+        } else {
+            this.grade = '再练一轮';
         }
-        this.kpText = parts.join(' · ');
+
+        var kps = [];
+        var seen = {};
+        var ws = r.wrongs || [];
+        for (var i = 0; i < ws.length; i++) {
+            var k = ws[i].kp;
+            if (!k || seen[k]) { continue; }
+            seen[k] = 1;
+            kps.push(k);
+            if (kps.length >= 4) { break; }
+        }
+        if (kps.length) {
+            this.kpText = '错题考点：' + kps.join('、');
+        }
+        clearResult();
     },
 
     again: function () {

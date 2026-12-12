@@ -1,40 +1,21 @@
 <div class="page">
-  <div class="hd">
-    <text class="lv">{{levelName}}</text>
-    <text class="score">{{score}}</text>
-    <text class="full">满分 {{full}} 分</text>
+  <div class="hero">
+    <text class="label">正确率</text>
+    <text class="big">{{acc}}%</text>
+    <div class="accent"></div>
+    <text class="sub">答对 {{correct}} / {{total}} 题</text>
+    <text class="grade">{{grade}}</text>
   </div>
 
-  <div class="stats">
-    <div class="cell">
-      <text class="cellV">{{correct}}</text>
-      <text class="cellL">答对</text>
-    </div>
-    <div class="cell">
-      <text class="cellV">{{total}}</text>
-      <text class="cellL">总题数</text>
-    </div>
-    <div class="cell">
-      <text class="cellV">{{acc}}%</text>
-      <text class="cellL">正确率</text>
-    </div>
-  </div>
+  <div class="body">
+    <text class="kp" if="{{kpText}}">{{kpText}}</text>
 
-  <div class="kpWrap" if="{{kpText}}">
-    <text class="kpTitle">错题考点</text>
-    <list class="kpList">
-      <list-item class="kpItem">
-        <text class="kp">{{kpText}}</text>
-      </list-item>
-    </list>
-  </div>
-
-  <div class="ft">
-    <div class="btn" onclick="again()">
-      <text class="btnT">再刷一局</text>
+    <div class="again" onclick="again()">
+      <text class="againT">再来一局</text>
     </div>
-    <div class="btn ghost" onclick="home()">
-      <text class="btnT2">换难度</text>
+
+    <div class="home" onclick="home()">
+      <text class="homeT">返回首页</text>
     </div>
   </div>
 </div>

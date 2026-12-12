@@ -1,11 +1,13 @@
 <div class="page">
-  <div class="hd">
+  <div class="top">
     <text class="prog">{{progText}}</text>
-    <text class="timer" style="color: {{timerColor}}">{{timeText}}</text>
+    <div class="quit" onclick="quit()">
+      <text class="quitT">退出</text>
+    </div>
   </div>
 
-  <div class="barWrap">
-    <div class="barFill" style="width: {{progPct}}%"></div>
+  <div class="pbar">
+    <div class="pfill" style="width: {{barW}}"></div>
   </div>
 
   <div class="loading" if="{{stage === 'loading'}}">
@@ -17,28 +19,28 @@
       <text class="material" if="{{material}}">{{material}}</text>
       <text class="stem">{{stem}}</text>
 
-      <div class="figWrap" if="{{fig}}">
-        <image class="fig" src="{{fig}}"></image>
-      </div>
-
       <div class="opt" style="background-color: {{bg1}}" onclick="choose(0)">
-        <text class="optT">{{o1}}</text>
+        <text class="optT">{{oa}}</text>
       </div>
       <div class="opt" style="background-color: {{bg2}}" onclick="choose(1)">
-        <text class="optT">{{o2}}</text>
+        <text class="optT">{{ob}}</text>
       </div>
       <div class="opt" style="background-color: {{bg3}}" onclick="choose(2)">
-        <text class="optT">{{o3}}</text>
+        <text class="optT">{{oc}}</text>
       </div>
       <div class="opt" style="background-color: {{bg4}}" onclick="choose(3)">
-        <text class="optT">{{o4}}</text>
+        <text class="optT">{{od}}</text>
       </div>
 
+      <text class="fb" if="{{fbText}}" style="color: {{fbColor}}">{{fbText}}</text>
       <text class="explain" if="{{explain}}">{{explain}}</text>
     </list-item>
   </list>
 
-  <div class="ft" if="{{fbText}}">
-    <text class="fb" style="color: {{fbColor}}">{{fbText}}</text>
+  <div class="ft" if="{{stage === 'play'}}">
+    <div class="next" if="{{answered}}" onclick="next()">
+      <text class="nextT">下一题</text>
+    </div>
+    <text class="hint" if="{{!answered}}">选择你认为正确的选项</text>
   </div>
 </div>

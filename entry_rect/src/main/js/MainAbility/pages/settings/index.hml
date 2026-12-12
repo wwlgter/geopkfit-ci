@@ -1,0 +1,33 @@
+<div class="page">
+  <div class="hd">
+    <text class="hdT">设置</text>
+  </div>
+
+  <div class="body">
+    <text class="lb">每局题数</text>
+
+    <div class="chips">
+      <div class="chip" style="background-color: {{c10}}" onclick="setN(10)">
+        <text class="chipT" style="color: {{t10}}">10</text>
+      </div>
+      <div class="chip" style="background-color: {{c15}}" onclick="setN(15)">
+        <text class="chipT" style="color: {{t15}}">15</text>
+      </div>
+      <div class="chip" style="background-color: {{c20}}" onclick="setN(20)">
+        <text class="chipT" style="color: {{t20}}">20</text>
+      </div>
+    </div>
+
+    <text class="lb">解析</text>
+
+    <div class="toggle" onclick="toggleEx()">
+      <text class="toggleT">{{exT}}</text>
+    </div>
+
+    <text class="note">{{note}}</text>
+
+    <div class="back" onclick="back()">
+      <text class="backT">返回</text>
+    </div>
+  </div>
+</div>

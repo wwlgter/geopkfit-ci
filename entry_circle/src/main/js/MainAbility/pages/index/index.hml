@@ -1,44 +1,19 @@
 <div class="page">
-  <div class="hd">
-    <text class="title">地理刷题</text>
-    <text class="sub">2400 道高考真题</text>
+  <div class="hero">
+    <text class="t1">地理刷题</text>
+    <div class="accent"></div>
+    <text class="t2">随机选题 · 不限时</text>
   </div>
 
   <div class="body">
-    <div class="card c1" style="background-color: {{bg1}}" onclick="pick('b')">
-      <div class="row">
-        <text class="stars">{{s1}}</text>
-        <text class="name">{{n1}}</text>
-      </div>
-      <text class="meta">{{m1}}</text>
+    <div class="start" style="background-color: {{startBg}}" onclick="start()">
+      <text class="startT">{{startT}}</text>
     </div>
 
-    <div class="card c2" style="background-color: {{bg2}}" onclick="pick('a')">
-      <div class="row">
-        <text class="stars">{{s2}}</text>
-        <text class="name">{{n2}}</text>
-      </div>
-      <text class="meta">{{m2}}</text>
+    <div class="set" onclick="openSet()">
+      <text class="setT">{{setT}}</text>
     </div>
 
-    <div class="card c3" style="background-color: {{bg3}}" onclick="pick('c')">
-      <div class="row">
-        <text class="stars">{{s3}}</text>
-        <text class="name">{{n3}}</text>
-      </div>
-      <text class="meta">{{m3}}</text>
-    </div>
-
-    <div class="card c4" style="background-color: {{bg4}}" onclick="pick('f')">
-      <div class="row">
-        <text class="stars">{{s4}}</text>
-        <text class="name">{{n4}}</text>
-      </div>
-      <text class="meta">{{m4}}</text>
-    </div>
-  </div>
-
-  <div class="ft">
-    <text class="hint">{{hint}}</text>
+    <text class="tip">{{tip}}</text>
   </div>
 </div>

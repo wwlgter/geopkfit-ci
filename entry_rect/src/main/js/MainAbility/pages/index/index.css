@@ -3,106 +3,86 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  background-color: #0b1220;
-  padding: 10px 12px;
+  background-color: #070c17;
 }
 
-.hd {
+.hero {
   width: 100%;
-  height: 17%;
+  height: 45%;
+  background-color: #121d36;
+  border-radius: 28px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
 }
 
-.title {
-  font-size: 34px;
-  color: #e9eefc;
+.t1 {
+  font-size: 38px;
+  color: #f2f6ff;
 }
 
-.sub {
-  font-size: 17px;
-  color: #7f8db0;
-  margin-top: 4px;
+.accent {
+  width: 44px;
+  height: 5px;
+  background-color: #3f7dff;
+  border-radius: 3px;
+  margin-top: 12px;
+}
+
+.t2 {
+  font-size: 16px;
+  color: #8296bd;
+  margin-top: 12px;
 }
 
 .body {
   width: 100%;
-  height: 72%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.card {
-  width: 100%;
-  height: 23%;
-  background-color: #16203a;
-  border-radius: 14px;
-  padding: 8px 14px;
+  height: 55%;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  padding-left: 22px;
+  padding-right: 22px;
 }
 
-.c1 {
-  background-color: #1a2b4a;
-}
-
-.c2 {
-  background-color: #1b3043;
-}
-
-.c3 {
-  background-color: #1d2a3f;
-}
-
-.c4 {
-  background-color: #2a2140;
-}
-
-.row {
+.start {
   width: 100%;
+  height: 80px;
+  background-color: #3f7dff;
+  border-radius: 26px;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
 }
 
-.stars {
-  width: 42%;
-  font-size: 19px;
-  color: #f7b500;
-}
-
-.name {
-  width: 58%;
-  font-size: 28px;
+.startT {
+  font-size: 27px;
   color: #ffffff;
-  text-align: right;
 }
 
-.meta {
+.set {
   width: 100%;
-  font-size: 16px;
-  color: #8fa0c4;
-  margin-top: 3px;
-}
-
-.sel {
-  background-color: #2f4f8f;
-}
-
-.ft {
-  width: 100%;
-  height: 11%;
+  height: 54px;
+  background-color: #15203a;
+  border-radius: 18px;
+  margin-top: 14px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
 }
 
-.hint {
-  font-size: 16px;
-  color: #5b6a8c;
+.setT {
+  font-size: 17px;
+  color: #9fb0d4;
+}
+
+.tip {
+  width: 100%;
+  font-size: 14px;
+  color: #54627f;
+  text-align: center;
+  margin-top: 14px;
 }

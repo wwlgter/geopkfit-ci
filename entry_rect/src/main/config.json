@@ -34,7 +34,8 @@
         "pages": [
           "pages/index/index",
           "pages/play/index",
-          "pages/result/index"
+          "pages/result/index",
+          "pages/settings/index"
         ]
       }
     ],

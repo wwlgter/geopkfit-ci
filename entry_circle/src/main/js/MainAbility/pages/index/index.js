@@ -1,91 +1,86 @@
 import router from '@system.router';
-import { LEVELS } from '../../common/bank';
+import { drawQuestions } from '../../common/bank';
+import { loadCfg, getCfg, bankTotal } from '../../common/store';
+import { setQuestions, getQuestions } from '../../common/session';
 import { vibrate } from '../../common/util';
-import { setLevel } from '../../common/session';
+
+var BLUE = '#3f7dff';
+var BLUE_DIM = '#2a4a8c';
 
 export default {
     data: {
-        n1: '基础', n2: '进阶', n3: '竞赛', n4: '全覆盖',
-        s1: '★', s2: '★★', s3: '★★★', s4: '★★★★',
-        m1: '', m2: '', m3: '', m4: '',
-        bg1: '#1a2b4a', bg2: '#1b3043', bg3: '#1d2a3f', bg4: '#2a2140',
-        hint: '选择一个难度开始',
-        blink: 0
+        startT: '开始刷题',
+        startBg: '#3f7dff',
+        setT: '设置',
+        tip: '题库载入中…',
+        ready: 0
     },
 
     onInit: function () {
-        this.fillMeta();
+        this.fillSet();
+        this.preload();
     },
 
     onShow: function () {
-        this.clearSel();
-        this.startBlink();
-    },
-
-    onHide: function () {
-        this.stopBlink();
-    },
-
-    onDestroy: function () {
-        this.stopBlink();
-    },
-
-    fillMeta: function () {
-        var b = LEVELS.b, a = LEVELS.a, c = LEVELS.c, f = LEVELS.f;
-        this.m1 = b.perRound + ' 题 · ' + b.time + ' 秒/题';
-        this.m2 = a.perRound + ' 题 · ' + a.time + ' 秒/题';
-        this.m3 = c.perRound + ' 题 · ' + c.time + ' 秒/题';
-        this.m4 = f.perRound + ' 题 · ' + f.time + ' 秒/题';
-    },
-
-    /* 星星闪烁：纯改变文字（★/☆），不依赖 CSS 动画，最稳 */
-    startBlink: function () {
-        var self = this;
-        if (this._t) { return; }
-        this._t = setInterval(function () {
-            self.blink = self.blink ? 0 : 1;
-            var on = self.blink === 1;
-            self.s1 = on ? '★' : '☆';
-            self.s2 = on ? '★★' : '☆★';
-            self.s3 = on ? '★★★' : '☆★★';
-            self.s4 = on ? '★★★★' : '☆★★★';
-        }, 650);
-    },
-
-    stopBlink: function () {
-        if (this._t) {
-            clearInterval(this._t);
-            this._t = null;
+        this.fillSet();
+        /* 上一局结束后题目已清空，回到首页时重新预取一局 */
+        if (!getQuestions()) {
+            this.preload();
         }
     },
 
-    clearSel: function () {
-        this.bg1 = '#1a2b4a';
-        this.bg2 = '#1b3043';
-        this.bg3 = '#1d2a3f';
-        this.bg4 = '#2a2140';
-        this.hint = '选择一个难度开始';
+    fillSet: function () {
+        this.setT = '设置 · 每局 ' + getCfg().perRound + ' 题';
     },
 
-    pick: function (key) {
+    preload: function () {
+        var self = this;
+        loadCfg(function () {
+            self.fillSet();
+            drawQuestions(function (err, qs) {
+                if (!err && qs && qs.length) {
+                    setQuestions(qs);
+                    self.ready = 1;
+                    self.tip = '题库 ' + bankTotal() + ' 题 · 离线可用';
+                    self.startBg = BLUE;
+                } else {
+                    self.ready = 0;
+                    self.tip = '题库读取失败，点开始重试';
+                }
+            });
+        });
+    },
+
+    start: function () {
         if (this._busy) { return; }
-        this._busy = true;
-        this.stopBlink();
-
-        this.clearSel();
-        var SEL = '#2f4f8f';
-        if (key === 'b') { this.bg1 = SEL; }
-        if (key === 'a') { this.bg2 = SEL; }
-        if (key === 'c') { this.bg3 = SEL; }
-        if (key === 'f') { this.bg4 = SEL; }
-
-        var lv = LEVELS[key] || LEVELS.b;
-        this.hint = '正在载入「' + lv.name + '」题库…';
         vibrate('soft');
 
-        setLevel(key);
-        setTimeout(function () {
+        if (this.ready && getQuestions()) {
             router.push({ uri: 'pages/play/index' });
-        }, 200);
+            return;
+        }
+
+        var self = this;
+        this._busy = true;
+        this.startT = '准备题目…';
+        this.startBg = BLUE_DIM;
+
+        drawQuestions(function (err, qs) {
+            self._busy = false;
+            self.startT = '开始刷题';
+            self.startBg = BLUE;
+            if (err || !qs || !qs.length) {
+                self.tip = '题库读取失败，再点一次试试';
+                return;
+            }
+            setQuestions(qs);
+            self.ready = 1;
+            router.push({ uri: 'pages/play/index' });
+        });
+    },
+
+    openSet: function () {
+        vibrate('soft');
+        router.push({ uri: 'pages/settings/index' });
     }
 };
