@@ -61,6 +61,14 @@ jobs:
           fi
           ls -la dist/
 
+      # 未签名的单模块包：别人的表 UDID 不在我们的调试证书里，
+      # 用「腕连手表助手 / 小白调试助手 / HOKIT」这类自动签名工具对自己签一遍即可安装
+      - name: Collect unsigned packages (for third-party auto-sign tools)
+        run: |
+          mkdir -p dist/unsigned
+          cp split/*.app dist/unsigned/ 2>/dev/null || true
+          ls -la dist/unsigned/
+
       - uses: actions/upload-artifact@v4
         with:
           name: geopkfit-${{ github.run_number }}
