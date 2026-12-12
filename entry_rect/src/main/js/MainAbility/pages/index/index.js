@@ -183,10 +183,14 @@ export default {
     /* ---------- 首页 ---------- */
     tapStart: function () {
         vibrate('soft');
-        if (this.qs && this.qs.length) {
+
+        /* 预取的题数必须等于当前设置的题数，否则重新抽（改过设置后旧的一批要作废） */
+        var need = getCfg().perRound;
+        if (this.qs && this.qs.length && this.qs.length === need) {
             this.beginRound();
             return;
         }
+        this.qs = null;
         var self = this;
         this.tip = '正在准备题目…';
         drawQuestions(function (err, qs) {
@@ -346,16 +350,29 @@ export default {
     },
 
     tapHome: function () {
+        var wasSet = this.vSet;
         this.vDone = false;
         this.vSet = false;
         this.vQuiz = false;
         this.vHome = true;
         this.refreshCfg();
-        if (!this.qs) { this.preload(); }
+        if (wasSet || !this.qs) {
+            this.tip = '题库载入中…';
+            this.preload();
+        }
     },
 
     /* ---------- 设置 ---------- */
-    tapN10: function () { setPerRound(10); vibrate('soft'); this.refreshCfg(); },
-    tapN15: function () { setPerRound(15); vibrate('soft'); this.refreshCfg(); },
-    tapN20: function () { setPerRound(20); vibrate('soft'); this.refreshCfg(); }
+    setN: function (n) {
+        setPerRound(n);
+        vibrate('soft');
+        this.refreshCfg();
+        /* 旧的那批题按老题数抽的，直接作废，回首页会按新题数重抽 */
+        this.qs = null;
+        this.tip = '已设为每局 ' + n + ' 题';
+    },
+
+    tapN10: function () { this.setN(10); },
+    tapN15: function () { this.setN(15); },
+    tapN20: function () { this.setN(20); }
 };
