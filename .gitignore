@@ -4,6 +4,8 @@ dist/
 split/
 *.app
 *.hap
+# 例外：对外分发的未签名原始包（见 安装指南.md）
+!dist-unsigned/*.app
 node_modules/
 __pycache__/
 *.pyc
