@@ -3,6 +3,10 @@
     <text class="label">正确率</text>
     <text class="big">{{acc}}%</text>
     <div class="accent"></div>
+    <div class="accWrap">
+      <div class="accFill" style="width: {{accW}}"></div>
+    </div>
+
     <text class="sub">答对 {{correct}} / {{total}} 题</text>
     <text class="grade">{{grade}}</text>
   </div>

@@ -8,6 +8,7 @@ export default {
         correct: 0,
         total: 0,
         grade: '',
+        accW: '0%',
         kpText: ''
     },
 
@@ -18,6 +19,7 @@ export default {
             return;
         }
         this.acc = r.acc;
+        this.accW = r.acc + '%';
         this.correct = r.correct;
         this.total = r.total;
 

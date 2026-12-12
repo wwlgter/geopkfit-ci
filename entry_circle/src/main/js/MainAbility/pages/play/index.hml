@@ -32,12 +32,12 @@
         <text class="optT">{{od}}</text>
       </div>
 
-      <text class="fb" if="{{fbText}}" style="color: {{fbColor}}">{{fbText}}</text>
       <text class="explain" if="{{explain}}">{{explain}}</text>
     </list-item>
   </list>
 
   <div class="ft" if="{{stage === 'play'}}">
+    <text class="fb" if="{{answered}}" style="color: {{fbColor}}">{{fbText}}</text>
     <div class="next" if="{{answered}}" onclick="next()">
       <text class="nextT">下一题</text>
     </div>
