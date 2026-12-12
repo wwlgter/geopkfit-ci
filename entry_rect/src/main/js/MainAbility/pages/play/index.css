@@ -1,0 +1,259 @@
+/* 答题页 · 方表 408×480
+   长内容策略：题干/材料/配图与选项放进同一个 <list>，整体可上下滑动，
+   保证无论题目多长，四个选项都能滑到并点击。 */
+
+.container {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  background-color: #0B0E14;
+}
+
+/* 顶部状态条：固定不滚动 */
+.topbar {
+  width: 100%;
+  height: 60px;
+  margin-top: 0;
+  position: relative;
+}
+
+/* 左栏：当前选手 + 比分（纵向两行，避免横向挤占计时器） */
+.topLeft {
+  position: absolute;
+  left: 14px;
+  top: 4px;
+  bottom: 4px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.turnTag {
+  font-size: 21px;
+  color: #FFFFFF;
+}
+
+.scoreBox {
+  font-size: 18px;
+  color: #99FFFFFF;
+  margin-top: 1px;
+}
+
+.timerBox {
+  position: absolute;
+  right: 14px;
+  top: 8px;
+  font-size: 23px;
+  color: #4DFFFFFF;
+}
+
+/* 进度条 */
+.progressWrap {
+  width: 100%;
+  height: 4px;
+  background-color: #1F2530;
+}
+
+.progressBar {
+  height: 4px;
+  background-color: #2E6BE6;
+}
+
+/* 通用舞台 */
+.stage {
+  width: 100%;
+  flex: 1;
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-top: 8px;
+  padding-bottom: 10px;
+  justify-content: flex-start;
+  align-items: center;
+  overflow: hidden;
+}
+
+.stageTitle {
+  font-size: 27px;
+  color: #FFFFFF;
+  margin-top: 20px;
+  text-align: center;
+}
+
+.stageSub {
+  font-size: 19px;
+  color: #99FFFFFF;
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* 倒计时 */
+.countNum {
+  font-size: 66px;
+  color: #2E6BE6;
+  margin-top: 52px;
+}
+
+/* 难度选择网格 */
+.levelGrid {
+  width: 100%;
+  margin-top: 20px;
+  flex-direction: column;
+}
+
+.levelBtn {
+  width: 100%;
+  height: 66px;
+  margin-bottom: 11px;
+  padding-left: 16px;
+  padding-right: 16px;
+  border-radius: 18px;
+  background-color: #161B26;
+  border-left-width: 5px;
+  border-left-color: #2E6BE6;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.levelName {
+  font-size: 25px;
+  color: #FFFFFF;
+}
+
+.levelMeta {
+  font-size: 18px;
+  color: #99FFFFFF;
+}
+
+/* ===== 答题滚动区 ===== */
+.scrollItem {
+  width: 100%;
+  flex-direction: column;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.optItem {
+  width: 100%;
+  flex-direction: column;
+}
+
+/* 材料：最多 3 行，超出省略 */
+.material {
+  width: 100%;
+  font-size: 18px;
+  color: #99FFFFFF;
+  margin-bottom: 8px;
+    overflow: hidden;
+}
+
+/* 题干 */
+.stem {
+  width: 100%;
+  font-size: 22px;
+  color: #FFFFFF;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+/* 配图：压缩到 112px，保证选项可滑到 */
+.figWrap {
+  width: 100%;
+  height: 112px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background-color: #FFFFFF;
+  justify-content: center;
+  align-items: center;
+}
+
+.fig {
+  width: 100%;
+  height: 112px;
+  object-fit: contain;
+}
+
+/* 滚动提示 */
+.scrollHint {
+  width: 100%;
+  font-size: 18px;
+  color: #4DFFFFFF;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+/* 选项 */
+.opt {
+  width: 100%;
+  min-height: 50px;
+  margin-bottom: 7px;
+  padding-left: 9px;
+  padding-right: 10px;
+  border-radius: 13px;
+  background-color: #161B26;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.optKey {
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background-color: #2E6BE6;
+  color: #FFFFFF;
+  font-size: 20px;
+  text-align: center;
+  margin-right: 10px;
+}
+
+.optText {
+  flex: 1;
+  font-size: 19px;
+  color: #FFFFFF;
+}
+
+/* 反馈 */
+.fbTitle {
+  font-size: 31px;
+  margin-top: 8px;
+}
+
+.fbAnswer {
+  width: 100%;
+  font-size: 21px;
+  color: #FFFFFF;
+  margin-top: 10px;
+}
+
+.explainList {
+  width: 100%;
+  flex: 1;
+  margin-top: 8px;
+}
+
+.fbExplain {
+  width: 100%;
+  font-size: 18px;
+  color: #99FFFFFF;
+}
+
+.btnPrimary {
+  width: 100%;
+  height: 54px;
+  border-radius: 27px;
+  background-color: #2E6BE6;
+  justify-content: center;
+  align-items: center;
+  margin-top: 10px;
+  margin-bottom: 6px;
+}
+
+.btnPrimaryText {
+  width: 100%;
+  text-align: center;
+  font-size: 24px;
+  color: #FFFFFF;
+}

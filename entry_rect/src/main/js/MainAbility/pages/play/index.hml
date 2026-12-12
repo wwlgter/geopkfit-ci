@@ -1,0 +1,113 @@
+<div class="container" onswipe="touchMove">
+  <!-- 顶部：当前选手 + 比分（左） + 计时（右），固定不参与滚动 -->
+  <div class="topbar">
+    <div class="topLeft">
+      <text class="turnTag">{{turnLabel}}</text>
+      <text class="scoreBox">{{scoreText}}</text>
+    </div>
+    <text class="timerBox" style="color: {{timerColor}}">{{timerText}}</text>
+  </div>
+
+  <!-- 进度条（固定） -->
+  <div class="progressWrap">
+    <div class="progressBar" style="width: {{progress}}%"></div>
+  </div>
+
+  <!-- 选择难度阶段 -->
+  <div class="stage" if="{{stage === 'select'}}">
+    <text class="stageTitle">{{selectTitle}}</text>
+    <text class="stageSub">{{selectSub}}</text>
+    <div class="levelGrid">
+      <div class="levelBtn" onclick="pickLevel('b')">
+        <text class="levelName">基础</text>
+        <text class="levelMeta">15题 · 10分</text>
+      </div>
+      <div class="levelBtn" onclick="pickLevel('a')">
+        <text class="levelName">进阶</text>
+        <text class="levelMeta">10题 · 15分</text>
+      </div>
+      <div class="levelBtn" onclick="pickLevel('c')">
+        <text class="levelName">竞赛</text>
+        <text class="levelMeta">5题 · 30分</text>
+      </div>
+      <div class="levelBtn" onclick="pickLevel('f')">
+        <text class="levelName">全覆盖</text>
+        <text class="levelMeta">11题 · 15分</text>
+      </div>
+    </div>
+  </div>
+
+  <!-- 倒计时 -->
+  <div class="stage" if="{{stage === 'countdown'}}">
+    <text class="countNum">{{countdown}}</text>
+    <text class="stageSub">准备作答</text>
+  </div>
+
+  <!-- 答题阶段：内容区可上下滑动，长材料/长题干不挤压选项 -->
+  <list class="stage" if="{{stage === 'play'}}">
+    <list-item class="scrollItem">
+      <!-- 材料 -->
+      <text class="material" if="{{material}}">{{material}}</text>
+
+      <!-- 题干 -->
+      <text class="stem">{{stem}}</text>
+
+      <!-- 配图 -->
+      <div class="figWrap" if="{{figureSrc}}">
+        <image class="fig" src="{{figureSrc}}"></image>
+      </div>
+
+      <!-- 提示：可滑动查看更多 -->
+      <text class="scrollHint" if="{{hasMore}}">上滑查看选项 ›</text>
+    </list-item>
+
+    <list-item class="optItem">
+      <div class="opt" onclick="choose(0)">
+        <text class="optKey" style="background-color: {{k0Color}}">{{key0}}</text>
+        <text class="optText" style="color: {{t0Color}}">{{opt0}}</text>
+      </div>
+    </list-item>
+    <list-item class="optItem">
+      <div class="opt" onclick="choose(1)">
+        <text class="optKey" style="background-color: {{k1Color}}">{{key1}}</text>
+        <text class="optText" style="color: {{t1Color}}">{{opt1}}</text>
+      </div>
+    </list-item>
+    <list-item class="optItem">
+      <div class="opt" onclick="choose(2)">
+        <text class="optKey" style="background-color: {{k2Color}}">{{key2}}</text>
+        <text class="optText" style="color: {{t2Color}}">{{opt2}}</text>
+      </div>
+    </list-item>
+    <list-item class="optItem">
+      <div class="opt" onclick="choose(3)">
+        <text class="optKey" style="background-color: {{k3Color}}">{{key3}}</text>
+        <text class="optText" style="color: {{t3Color}}">{{opt3}}</text>
+      </div>
+    </list-item>
+  </list>
+
+  <!-- 答案反馈 -->
+  <div class="stage" if="{{stage === 'feedback'}}">
+    <text class="fbTitle" style="color: {{fbColor}}">{{fbTitle}}</text>
+    <text class="fbAnswer">{{fbAnswer}}</text>
+    <list class="explainList">
+      <list-item>
+        <text class="fbExplain">{{fbExplain}}</text>
+      </list-item>
+    </list>
+    <div class="btnPrimary" onclick="nextStep">
+      <text class="btnPrimaryText">{{nextLabel}}</text>
+    </div>
+  </div>
+
+  <!-- 轮间小结 -->
+  <div class="stage" if="{{stage === 'roundEnd'}}">
+    <text class="stageTitle">第 {{round}} 轮结束</text>
+    <text class="fbAnswer">{{roundScoreText}}</text>
+    <text class="fbExplain">{{roundHint}}</text>
+    <div class="btnPrimary" onclick="nextRound">
+      <text class="btnPrimaryText">下一轮</text>
+    </div>
+  </div>
+</div>

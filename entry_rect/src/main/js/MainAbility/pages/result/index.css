@@ -1,0 +1,122 @@
+/* 结算页 · 方表 408×480
+   紧凑竖排：每位选手一行（名字 · 分数 · 正确率），保证 480px 内完整显示 */
+
+.container {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  background-color: #0B0E14;
+}
+
+.topbar {
+  width: 100%;
+  height: 56px;
+  justify-content: center;
+  align-items: center;
+  border-bottom-width: 1px;
+  border-bottom-color: #1F2530;
+}
+
+.topTitle {
+  font-size: 24px;
+  color: #FFFFFF;
+}
+
+.main {
+  width: 100%;
+  flex: 1;
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-top: 12px;
+  justify-content: center;
+}
+
+.verdict {
+  font-size: 27px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+/* 一位选手一行 */
+.scoreRow {
+  width: 100%;
+  height: 78px;
+  margin-bottom: 10px;
+  padding-left: 16px;
+  padding-right: 16px;
+  border-radius: 18px;
+  background-color: #161B26;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.scoreName {
+  font-size: 21px;
+  color: #99FFFFFF;
+  width: 92px;
+}
+
+.scoreNum {
+  font-size: 38px;
+  flex: 1;
+  text-align: center;
+}
+
+.metaCol {
+  width: 96px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.scoreMeta {
+  font-size: 18px;
+  color: #4DFFFFFF;
+  text-align: right;
+}
+
+.actions {
+  width: 100%;
+  height: 146px;
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-bottom: 14px;
+  justify-content: center;
+  align-items: center;
+}
+
+.btnPrimary {
+  width: 100%;
+  height: 56px;
+  border-radius: 28px;
+  background-color: #2E6BE6;
+  justify-content: center;
+  align-items: center;
+}
+
+.btnPrimaryText {
+  width: 100%;
+  text-align: center;
+  font-size: 25px;
+  color: #FFFFFF;
+}
+
+.btnGhost {
+  width: 100%;
+  height: 46px;
+  margin-top: 9px;
+  border-radius: 23px;
+  background-color: #1F2530;
+  justify-content: center;
+  align-items: center;
+}
+
+.btnGhostText {
+  width: 100%;
+  text-align: center;
+  font-size: 21px;
+  color: #99FFFFFF;
+}

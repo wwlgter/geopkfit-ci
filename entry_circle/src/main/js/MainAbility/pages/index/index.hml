@@ -1,0 +1,32 @@
+<div class="container" onswipe="touchMove">
+  <!-- 顶部状态区 -->
+  <div class="topbar">
+    <text class="brand">地理PK课堂</text>
+    <text class="ver">{{ver}}</text>
+  </div>
+
+  <!-- 主内容区 -->
+  <div class="main">
+    <div class="card">
+      <text class="cardTitle">对战模式</text>
+      <text class="cardSub">轮流对战 · 一表两人</text>
+    </div>
+
+    <div class="card">
+      <text class="cardTitle">题库</text>
+      <text class="cardSub">{{bankDesc}}</text>
+    </div>
+
+    <div class="card" onclick="goSetup">
+      <text class="cardTitle">{{rounds}} 轮对战</text>
+      <text class="cardSub">点击调整轮数与选手名 ›</text>
+    </div>
+  </div>
+
+  <!-- 操作区 -->
+  <div class="actions">
+    <div class="btnPrimary" onclick="goSetup">
+      <text class="btnPrimaryText">开始对战</text>
+    </div>
+  </div>
+</div>

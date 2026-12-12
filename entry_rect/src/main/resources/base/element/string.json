@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "地理PK课堂"
+    },
+    {
+      "name": "MainAbility_label",
+      "value": "地理PK课堂"
+    },
+    {
+      "name": "MainAbility_desc",
+      "value": "高考地理双人对战刷题：2400 道真题，轮流对战"
+    }
+  ]
+}

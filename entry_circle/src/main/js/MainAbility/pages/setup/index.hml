@@ -1,0 +1,45 @@
+<div class="container" onswipe="touchMove">
+  <!-- 顶部状态区 -->
+  <div class="topbar">
+    <text class="back" onclick="goBack">‹</text>
+    <text class="topTitle">对战设置</text>
+    <text class="topSpace"></text>
+  </div>
+
+  <!-- 主内容区 -->
+  <div class="main">
+    <!-- 轮数 -->
+    <div class="row">
+      <text class="rowLabel">对战轮数</text>
+      <div class="stepper">
+        <div class="stepBtn" onclick="decRounds"><text class="stepText">−</text></div>
+        <text class="stepVal">{{rounds}}</text>
+        <div class="stepBtn" onclick="incRounds"><text class="stepText">＋</text></div>
+      </div>
+    </div>
+
+    <!-- 选手名 -->
+    <div class="row">
+      <text class="rowLabel">选手一</text>
+      <div class="nameBox" onclick="toggleName1">
+        <text class="nameText">{{p1}}</text>
+      </div>
+    </div>
+
+    <div class="row">
+      <text class="rowLabel">选手二</text>
+      <div class="nameBox" onclick="toggleName2">
+        <text class="nameText">{{p2}}</text>
+      </div>
+    </div>
+
+    <text class="hint">轮流对战：同一轮两人各答一组题，交替作答，按总分决胜</text>
+  </div>
+
+  <!-- 操作区 -->
+  <div class="actions">
+    <div class="btnPrimary" onclick="startGame">
+      <text class="btnPrimaryText">开始对战</text>
+    </div>
+  </div>
+</div>

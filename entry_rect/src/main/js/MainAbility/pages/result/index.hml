@@ -1,0 +1,41 @@
+<div class="container" onswipe="touchMove">
+  <!-- 顶部状态区 -->
+  <div class="topbar">
+    <text class="topTitle">对战结算</text>
+  </div>
+
+  <!-- 主内容区 -->
+  <div class="main">
+    <text class="verdict" style="color: {{verdictColor}}">{{verdict}}</text>
+
+    <!-- 选手一 -->
+    <div class="scoreRow">
+      <text class="scoreName">{{name0}}</text>
+      <text class="scoreNum" style="color: {{color0}}">{{score0}}</text>
+      <div class="metaCol">
+        <text class="scoreMeta">{{rate0}}</text>
+        <text class="scoreMeta">{{avg0}}</text>
+      </div>
+    </div>
+
+    <!-- 选手二 -->
+    <div class="scoreRow">
+      <text class="scoreName">{{name1}}</text>
+      <text class="scoreNum" style="color: {{color1}}">{{score1}}</text>
+      <div class="metaCol">
+        <text class="scoreMeta">{{rate1}}</text>
+        <text class="scoreMeta">{{avg1}}</text>
+      </div>
+    </div>
+  </div>
+
+  <!-- 操作区 -->
+  <div class="actions">
+    <div class="btnPrimary" onclick="again">
+      <text class="btnPrimaryText">再来一局</text>
+    </div>
+    <div class="btnGhost" onclick="goHome">
+      <text class="btnGhostText">返回首页</text>
+    </div>
+  </div>
+</div>

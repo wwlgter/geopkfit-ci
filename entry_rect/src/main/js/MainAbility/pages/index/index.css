@@ -1,0 +1,93 @@
+/* 方表布局（designWidth 408，屏幕 408×480）
+   分区：上 60 状态 / 中 300 主内容 / 下 120 操作区 */
+
+.container {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  background-color: #0B0E14;
+}
+
+/* 顶部状态区 */
+.topbar {
+  width: 100%;
+  height: 60px;
+  padding-left: 16px;
+  padding-right: 16px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom-width: 1px;
+  border-bottom-color: #1F2530;
+}
+
+.brand {
+  font-size: 24px;
+  color: #FFFFFF;
+}
+
+.ver {
+  font-size: 18px;
+  color: #4DFFFFFF;
+}
+
+/* 主内容区 */
+.main {
+  width: 100%;
+  flex: 1;
+  padding: 16px;
+  justify-content: center;
+}
+
+.card {
+  width: 100%;
+  height: 92px;
+  margin-bottom: 14px;
+  padding-left: 18px;
+  padding-right: 18px;
+  border-radius: 20px;
+  background-color: #161B26;
+  border-left-width: 5px;
+  border-left-color: #2E6BE6;
+  justify-content: center;
+}
+
+.cardTitle {
+  font-size: 28px;
+  color: #FFFFFF;
+}
+
+.cardSub {
+  font-size: 20px;
+  color: #99FFFFFF;
+  margin-top: 6px;
+}
+
+/* 操作区 */
+.actions {
+  width: 100%;
+  height: 120px;
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-bottom: 16px;
+  justify-content: center;
+  align-items: center;
+}
+
+.btnPrimary {
+  width: 100%;
+  height: 64px;
+  border-radius: 32px;
+  background-color: #2E6BE6;
+  justify-content: center;
+  align-items: center;
+}
+
+.btnPrimaryText {
+  width: 100%;
+  text-align: center;
+  font-size: 28px;
+  color: #FFFFFF;
+}
