@@ -6,6 +6,14 @@
   background-color: #070c17;
 }
 
+.view {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- 首页 ---------- */
 .hero {
   width: 100%;
   height: 45%;
@@ -36,35 +44,34 @@
   margin-top: 12px;
 }
 
-.body {
+.homeBody {
   width: 100%;
   height: 55%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-left: 22px;
-  padding-right: 22px;
-}
-
-.start {
-  width: 100%;
-  height: 80px;
-  background-color: #3f7dff;
-  border-radius: 26px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
 }
 
-.startT {
-  font-size: 27px;
+.btn {
+  width: 84%;
+  height: 76px;
+  background-color: #3f7dff;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.btnT {
+  font-size: 26px;
   color: #ffffff;
 }
 
-.set {
-  width: 100%;
-  height: 54px;
+.btn2 {
+  width: 84%;
+  height: 52px;
   background-color: #15203a;
   border-radius: 18px;
   margin-top: 14px;
@@ -74,15 +81,292 @@
   align-items: center;
 }
 
-.setT {
+.btn2T {
   font-size: 17px;
   color: #9fb0d4;
 }
 
 .tip {
-  width: 100%;
+  width: 84%;
   font-size: 14px;
   color: #54627f;
   text-align: center;
   margin-top: 14px;
+}
+
+.dbg {
+  width: 84%;
+  font-size: 12px;
+  color: #33405c;
+  text-align: center;
+  margin-top: 6px;
+}
+
+/* ---------- 答题 ---------- */
+.top {
+  width: 100%;
+  height: 12%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.prog {
+  font-size: 15px;
+  color: #7d8cb0;
+  margin-left: 18px;
+}
+
+.quit {
+  width: 24%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-right: 18px;
+}
+
+.quitT {
+  width: 100%;
+  font-size: 15px;
+  color: #5d6b8c;
+  text-align: right;
+}
+
+.pbar {
+  width: 100%;
+  height: 5px;
+  background-color: #131d33;
+}
+
+.pfill {
+  height: 5px;
+  background-color: #3f7dff;
+}
+
+.main {
+  width: 100%;
+  height: 66%;
+}
+
+.item {
+  width: 100%;
+}
+
+.material {
+  width: 88%;
+  margin-left: 6%;
+  font-size: 14px;
+  color: #7f8fb3;
+  margin-bottom: 8px;
+}
+
+.stem {
+  width: 88%;
+  margin-left: 6%;
+  font-size: 20px;
+  color: #eef2ff;
+  margin-bottom: 12px;
+}
+
+.opt {
+  width: 88%;
+  margin-left: 6%;
+  height: 44px;
+  background-color: #18233d;
+  border-radius: 14px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.optT {
+  margin-left: 14px;
+  font-size: 17px;
+  color: #dfe7fb;
+}
+
+.explain {
+  width: 88%;
+  margin-left: 6%;
+  font-size: 15px;
+  color: #93a5c9;
+  margin-top: 4px;
+  margin-bottom: 12px;
+}
+
+.ft {
+  width: 100%;
+  height: 17%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.fb {
+  width: 88%;
+  font-size: 16px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.next {
+  width: 84%;
+  height: 44px;
+  background-color: #3f7dff;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.nextT {
+  font-size: 19px;
+  color: #ffffff;
+}
+
+.hint {
+  font-size: 14px;
+  color: #4d5b78;
+}
+
+/* ---------- 结算 ---------- */
+.label {
+  font-size: 15px;
+  color: #7d8cb0;
+}
+
+.big {
+  font-size: 54px;
+  color: #f2f6ff;
+  margin-top: 4px;
+}
+
+.accWrap {
+  width: 62%;
+  height: 8px;
+  background-color: #1c2740;
+  border-radius: 4px;
+  margin-top: 10px;
+}
+
+.accFill {
+  height: 8px;
+  background-color: #3f7dff;
+  border-radius: 4px;
+}
+
+.sub {
+  font-size: 16px;
+  color: #93a5c9;
+  margin-top: 10px;
+}
+
+.grade {
+  font-size: 18px;
+  color: #3f7dff;
+  margin-top: 6px;
+}
+
+.doneBody {
+  width: 100%;
+  height: 55%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.kp {
+  width: 84%;
+  font-size: 14px;
+  color: #8296bd;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+/* ---------- 设置 ---------- */
+.setHd {
+  width: 100%;
+  height: 16%;
+  background-color: #121d36;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.setHdT {
+  font-size: 24px;
+  color: #f2f6ff;
+}
+
+.setBody {
+  width: 100%;
+  height: 84%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lb {
+  width: 84%;
+  font-size: 14px;
+  color: #7d8cb0;
+  margin-top: 14px;
+  margin-bottom: 8px;
+}
+
+.chips {
+  width: 84%;
+  height: 46px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.chip {
+  width: 30%;
+  height: 46px;
+  background-color: #15203a;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.chipT {
+  font-size: 18px;
+  color: #9fb0d4;
+}
+
+.toggle {
+  width: 84%;
+  height: 48px;
+  background-color: #15203a;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.toggleT {
+  font-size: 16px;
+  color: #9fb0d4;
+}
+
+.note {
+  width: 84%;
+  font-size: 13px;
+  color: #4d5b78;
+  text-align: center;
+  margin-top: 12px;
+  margin-bottom: 14px;
 }

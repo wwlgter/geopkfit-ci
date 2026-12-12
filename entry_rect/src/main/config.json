@@ -32,10 +32,7 @@
       {
         "name": ".MainAbility",
         "pages": [
-          "pages/index/index",
-          "pages/play/index",
-          "pages/result/index",
-          "pages/settings/index"
+          "pages/index/index"
         ]
       }
     ],
