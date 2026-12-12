@@ -1,259 +1,165 @@
-/* 答题页 · 方表 408×480
-   长内容策略：题干/材料/配图与选项放进同一个 <list>，整体可上下滑动，
-   保证无论题目多长，四个选项都能滑到并点击。 */
-
-.container {
+.page {
   width: 100%;
   height: 100%;
+  display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  align-items: center;
-  background-color: #0B0E14;
+  background-color: #0b1220;
+  padding: 8px 12px;
 }
 
-/* 顶部状态条：固定不滚动 */
-.topbar {
+.hd {
   width: 100%;
-  height: 60px;
-  margin-top: 0;
-  position: relative;
+  height: 11%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
 }
 
-/* 左栏：当前选手 + 比分（纵向两行，避免横向挤占计时器） */
-.topLeft {
-  position: absolute;
-  left: 14px;
-  top: 4px;
-  bottom: 4px;
+.prog {
+  width: 60%;
+  font-size: 20px;
+  color: #9fb0d4;
+}
+
+.timer {
+  width: 40%;
+  font-size: 24px;
+  color: #6fd08c;
+  text-align: right;
+}
+
+.timerWarn {
+  color: #ffb454;
+}
+
+.timerDanger {
+  color: #ff5f6d;
+}
+
+.barWrap {
+  width: 100%;
+  height: 6px;
+  background-color: #1b2537;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.barFill {
+  height: 100%;
+  background-color: #3d7bff;
+  border-radius: 4px;
+}
+
+.loading {
+  width: 100%;
+  height: 78%;
+  display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: flex-start;
-}
-
-.turnTag {
-  font-size: 21px;
-  color: #FFFFFF;
-}
-
-.scoreBox {
-  font-size: 18px;
-  color: #99FFFFFF;
-  margin-top: 1px;
-}
-
-.timerBox {
-  position: absolute;
-  right: 14px;
-  top: 8px;
-  font-size: 23px;
-  color: #4DFFFFFF;
-}
-
-/* 进度条 */
-.progressWrap {
-  width: 100%;
-  height: 4px;
-  background-color: #1F2530;
-}
-
-.progressBar {
-  height: 4px;
-  background-color: #2E6BE6;
-}
-
-/* 通用舞台 */
-.stage {
-  width: 100%;
-  flex: 1;
-  padding-left: 16px;
-  padding-right: 16px;
-  padding-top: 8px;
-  padding-bottom: 10px;
-  justify-content: flex-start;
-  align-items: center;
-  overflow: hidden;
-}
-
-.stageTitle {
-  font-size: 27px;
-  color: #FFFFFF;
-  margin-top: 20px;
-  text-align: center;
-}
-
-.stageSub {
-  font-size: 19px;
-  color: #99FFFFFF;
-  margin-top: 8px;
-  text-align: center;
-}
-
-/* 倒计时 */
-.countNum {
-  font-size: 66px;
-  color: #2E6BE6;
-  margin-top: 52px;
-}
-
-/* 难度选择网格 */
-.levelGrid {
-  width: 100%;
-  margin-top: 20px;
-  flex-direction: column;
-}
-
-.levelBtn {
-  width: 100%;
-  height: 66px;
-  margin-bottom: 11px;
-  padding-left: 16px;
-  padding-right: 16px;
-  border-radius: 18px;
-  background-color: #161B26;
-  border-left-width: 5px;
-  border-left-color: #2E6BE6;
-  flex-direction: row;
-  justify-content: space-between;
   align-items: center;
 }
 
-.levelName {
-  font-size: 25px;
-  color: #FFFFFF;
+.loadT {
+  font-size: 22px;
+  color: #8fa0c4;
 }
 
-.levelMeta {
-  font-size: 18px;
-  color: #99FFFFFF;
-}
-
-/* ===== 答题滚动区 ===== */
-.scrollItem {
+.main {
   width: 100%;
-  flex-direction: column;
-  padding-top: 4px;
-  padding-bottom: 4px;
+  height: 74%;
 }
 
-.optItem {
+.item {
   width: 100%;
+  display: flex;
   flex-direction: column;
 }
 
-/* 材料：最多 3 行，超出省略 */
 .material {
   width: 100%;
-  font-size: 18px;
-  color: #99FFFFFF;
+  font-size: 17px;
+  color: #93a5c9;
   margin-bottom: 8px;
-    overflow: hidden;
 }
 
-/* 题干 */
 .stem {
   width: 100%;
   font-size: 22px;
-  color: #FFFFFF;
-  margin-bottom: 8px;
-  overflow: hidden;
+  color: #f0f4ff;
+  margin-bottom: 10px;
 }
 
-/* 配图：压缩到 112px，保证选项可滑到 */
 .figWrap {
   width: 100%;
   height: 112px;
-  margin-bottom: 6px;
+  background-color: #ffffff;
   border-radius: 10px;
-  background-color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  margin-bottom: 10px;
 }
 
 .fig {
   width: 100%;
-  height: 112px;
-  object-fit: contain;
+  height: 104px;
 }
 
-/* 滚动提示 */
-.scrollHint {
-  width: 100%;
-  font-size: 18px;
-  color: #4DFFFFFF;
-  text-align: center;
-  margin-bottom: 4px;
-}
-
-/* 选项 */
 .opt {
   width: 100%;
-  min-height: 50px;
-  margin-bottom: 7px;
-  padding-left: 9px;
-  padding-right: 10px;
-  border-radius: 13px;
-  background-color: #161B26;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: center;
+  height: 52px;
+  background-color: #16203a;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-.optKey {
-  width: 36px;
-  height: 36px;
-  border-radius: 18px;
-  background-color: #2E6BE6;
-  color: #FFFFFF;
+.optT {
   font-size: 20px;
-  text-align: center;
-  margin-right: 10px;
+  color: #dfe7fb;
 }
 
-.optText {
-  flex: 1;
-  font-size: 19px;
-  color: #FFFFFF;
+.optRight {
+  background-color: #14532d;
 }
 
-/* 反馈 */
-.fbTitle {
-  font-size: 31px;
-  margin-top: 8px;
+.optWrong {
+  background-color: #5c1a24;
 }
 
-.fbAnswer {
+.optDim {
+  background-color: #121a2e;
+}
+
+.explain {
   width: 100%;
-  font-size: 21px;
-  color: #FFFFFF;
-  margin-top: 10px;
+  font-size: 17px;
+  color: #8ea6cf;
+  margin-bottom: 10px;
 }
 
-.explainList {
+.ft {
   width: 100%;
-  flex: 1;
-  margin-top: 8px;
-}
-
-.fbExplain {
-  width: 100%;
-  font-size: 18px;
-  color: #99FFFFFF;
-}
-
-.btnPrimary {
-  width: 100%;
-  height: 54px;
-  border-radius: 27px;
-  background-color: #2E6BE6;
+  height: 9%;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  margin-top: 10px;
-  margin-bottom: 6px;
 }
 
-.btnPrimaryText {
-  width: 100%;
-  text-align: center;
-  font-size: 24px;
-  color: #FFFFFF;
+.fb {
+  font-size: 19px;
+  color: #8fa0c4;
+}
+
+.fbOk {
+  color: #6fd08c;
+}
+
+.fbBad {
+  color: #ff6b7a;
 }

@@ -1,305 +1,220 @@
-import app from '@system.app';
 import router from '@system.router';
-import { hasPrevious } from '../../common/nav';
-import { Game } from '../../common/game';
-import { get } from '../../common/settings';
+import { LEVELS, drawQuestions } from '../../common/bank';
 import { vibrate } from '../../common/util';
-import { setResult } from '../../common/session';
+import { getLevel, setResult } from '../../common/session';
 
-const LETTERS = ['A', 'B', 'C', 'D'];
+var FEEDBACK_MS = 1500;
+var LETTERS = ['A', 'B', 'C', 'D'];
 
 export default {
-  data: {
-    // 阶段：select / countdown / play / feedback / roundEnd
-    stage: 'select',
-    turnLabel: '',
-    scoreText: '0 : 0',
-    timerText: '',
-    timerColor: '#4DFFFFFF',
-    progress: '0',
+    data: {
+        stage: 'loading',
+        loadText: '正在载入题库…',
+        progText: '载入中',
+        timeText: '',
+        timerCls: '',
+        progPct: 0,
+        stem: '',
+        material: '',
+        fig: '',
+        explain: '',
+        o1: '', o2: '', o3: '', o4: '',
+        c1: '', c2: '', c3: '', c4: '',
+        fbText: '',
+        fbCls: ''
+    },
 
-    // 选难度
-    selectTitle: '',
-    selectSub: '',
-    countdown: '3',
+    onInit: function () {
+        this.qs = [];
+        this.idx = 0;
+        this.score = 0;
+        this.correct = 0;
+        this.wrongs = [];
+        this.answered = false;
+        this.timeLeft = 0;
+        this.lv = LEVELS[getLevel()] || LEVELS.b;
+        this.load();
+    },
 
-    // 题目
-    material: '',
-    stem: '',
-    figureSrc: '',
-    hasMore: false,
-    opt0: '', opt1: '', opt2: '', opt3: '',
-    key0: 'A', key1: 'B', key2: 'C', key3: 'D',
-    k0Color: '#2E6BE6', k1Color: '#2E6BE6', k2Color: '#2E6BE6', k3Color: '#2E6BE6',
-    t0Color: '#FFFFFF', t1Color: '#FFFFFF', t2Color: '#FFFFFF', t3Color: '#FFFFFF',
-
-    // 反馈
-    fbTitle: '',
-    fbColor: '#16A34A',
-    fbAnswer: '',
-    fbExplain: '',
-    nextLabel: '继续',
-
-    // 轮间
-    round: 1,
-    roundScoreText: '',
-    roundHint: ''
-  },
-
-  onInit() {
-    this.game = null;
-    this.players = ['玩家一', '玩家二'];
-    this.currentRecord = null;
-    this.feedbackPlayer = 0;
-
-    get().then((s) => {
-      this.players = s.players || ['玩家一', '玩家二'];
-      this.rounds = s.rounds || 3;
-      this.startGame();
-    });
-  },
-
-  onShow() {},
-
-  onHide() {
-    if (this.game) {
-      this.game.quit();
-    }
-  },
-
-  onDestroy() {
-    if (this.game) {
-      this.game.quit();
-    }
-  },
-
-  /** 启动一局对战 */
-  startGame() {
-    const self = this;
-    const cb = {
-      onSelectStart: function (info) {
-        self.stage = 'select';
-        self.round = info.round;
-        self.selectTitle = '第 ' + info.round + ' 轮 · 选难度';
-        self.selectSub = '两位选手各选一档难度';
-        self.scoreText = self.scores[0] + ' : ' + self.scores[1];
-      },
-      onSelect: function (info) {
-        self.scoreText = self.scores[0] + ' : ' + self.scores[1];
-        if (!info.bothSelected) {
-          self.selectSub = '等待 ' + self.players[1 - info.player] + ' 选择难度';
+    onShow: function () {
+        if (this.stage === 'play' && !this._tick) {
+            this.startTick();
         }
-      },
-      onCountdown: function (info) {
-        self.stage = 'countdown';
-        self.countdown = String(info.seconds);
-        self.selectSub = '';
-        self.startCountdown(info.seconds);
-      },
-      onTurnQuestion: function (info) {
-        self.stage = 'play';
-        self.renderQuestion(info);
-      },
-      onTick: function (info) {
-        self.timerText = String(info.timeLeft);
-        // 剩余 5 秒内变红提醒
-        self.timerColor = info.timeLeft <= 5 ? '#EF4444' : '#99FFFFFF';
-      },
-      onAnswer: function (info) {
-        vibrate(info.correct ? 'normal' : 'soft');
-      },
-      onTimeout: function (info) {
-        vibrate('strong');
-      },
-      onReveal: function (info) {
-        self.stage = 'feedback';
-        self.feedbackPlayer = info.player;
-        self.renderFeedback(info);
-      },
-      onTurnSwitch: function (info) {
-        self.stage = 'play';
-        self.turnLabel = '轮到 ' + self.players[info.player];
-      },
-      onLaneDone: function (info) {
-        // 单方答完，等对方
-      },
-      onRoundEnd: function (info) {
-        self.stage = 'roundEnd';
-        self.round = info.round;
-        self.roundScoreText = self.players[0] + ' ' + info.roundScores[0] + '  :  ' +
-          info.roundScores[1] + ' ' + self.players[1];
-        self.roundHint = info.winner < 0 ? '本轮平局' :
-          (self.players[info.winner] + ' 拿下本轮（总分 ' + info.scores[0] + ' : ' + info.scores[1] + '）');
-        vibrate('normal');
-      },
-      onFinish: function (info) {
-        self.gameResult = info;
-        setResult({
-          scores: info.scores,
-          stats: info.stats,
-          winner: info.winner,
-          tie: info.tie,
-          rounds: info.rounds,
-          totalRounds: info.totalRounds,
-          players: self.players
+    },
+
+    onHide: function () {
+        this.stopTick();
+    },
+
+    onDestroy: function () {
+        this.stopTick();
+    },
+
+    /* ---------- 载入 ---------- */
+    load: function () {
+        var self = this;
+        this.stage = 'loading';
+        this.loadText = '正在载入「' + this.lv.name + '」题库…';
+
+        drawQuestions(this.lv.key, function (err, list) {
+            if (err || !list || !list.length) {
+                self.loadText = '题库载入失败，请右滑返回重试';
+                return;
+            }
+            self.qs = list;
+            self.stage = 'play';
+            self.render();
         });
+    },
+
+    /* ---------- 渲染当前题 ---------- */
+    render: function () {
+        var q = this.qs[this.idx];
+        if (!q) { this.finish(); return; }
+
+        this.answered = false;
+        this.fbText = '';
+        this.fbCls = '';
+        this.explain = '';
+
+        this.stem = q.stem;
+        this.material = q.material || '';
+        this.fig = q.fig || '';
+
+        this.o1 = q.options[0] || '';
+        this.o2 = q.options[1] || '';
+        this.o3 = q.options[2] || '';
+        this.o4 = q.options[3] || '';
+
+        this.c1 = '';
+        this.c2 = '';
+        this.c3 = '';
+        this.c4 = '';
+
+        this.progText = '第 ' + (this.idx + 1) + ' / ' + this.qs.length + ' 题';
+        this.progPct = Math.round((this.idx) / this.qs.length * 100);
+
+        this.timeLeft = this.lv.time;
+        this.updateTimerText();
+        this.startTick();
+    },
+
+    updateTimerText: function () {
+        this.timeText = this.timeLeft + 's';
+        if (this.timeLeft <= 3) {
+            this.timerCls = 'timerDanger';
+        } else if (this.timeLeft <= 7) {
+            this.timerCls = 'timerWarn';
+        } else {
+            this.timerCls = '';
+        }
+    },
+
+    /* ---------- 计时 ---------- */
+    startTick: function () {
+        var self = this;
+        this.stopTick();
+        this._tick = setInterval(function () {
+            if (self.answered) { return; }
+            self.timeLeft--;
+            if (self.timeLeft <= 0) {
+                self.timeLeft = 0;
+                self.updateTimerText();
+                self.stopTick();
+                self.submit(-1);
+                return;
+            }
+            self.updateTimerText();
+        }, 1000);
+    },
+
+    stopTick: function () {
+        if (this._tick) {
+            clearInterval(this._tick);
+            this._tick = null;
+        }
+    },
+
+    /* ---------- 作答 ---------- */
+    choose: function (i) {
+        if (this.answered || this.stage !== 'play') { return; }
+        this.submit(i);
+    },
+
+    submit: function (picked) {
+        if (this.answered) { return; }
+        this.answered = true;
+        this.stopTick();
+
+        var q = this.qs[this.idx];
+        var ans = q.answer;
+        var ok = (picked === ans);
+
+        /* 高亮 */
+        if (ok) {
+            this.c1 = (ans === 0) ? 'optRight' : 'optDim';
+            this.c2 = (ans === 1) ? 'optRight' : 'optDim';
+            this.c3 = (ans === 2) ? 'optRight' : 'optDim';
+            this.c4 = (ans === 3) ? 'optRight' : 'optDim';
+        } else {
+            this.c1 = (ans === 0) ? 'optRight' : (picked === 0 ? 'optWrong' : 'optDim');
+            this.c2 = (ans === 1) ? 'optRight' : (picked === 1 ? 'optWrong' : 'optDim');
+            this.c3 = (ans === 2) ? 'optRight' : (picked === 2 ? 'optWrong' : 'optDim');
+            this.c4 = (ans === 3) ? 'optRight' : (picked === 3 ? 'optWrong' : 'optDim');
+        }
+
+        /* 计分 */
+        if (ok) {
+            this.correct++;
+            this.score += this.lv.score;
+            this.fbText = '✓ 答对了  +' + this.lv.score;
+            this.fbCls = 'fbOk';
+            vibrate('soft');
+        } else {
+            this.fbText = '✗ 答错了　正确答案 ' + LETTERS[ans]
+                + (picked < 0 ? '（超时）' : '');
+            this.fbCls = 'fbBad';
+            vibrate('normal');
+            this.wrongs.push({
+                stem: q.stem,
+                kp: q.knowledge || '',
+                picked: picked < 0 ? '超时' : LETTERS[picked],
+                answer: LETTERS[ans],
+                answerText: q.options[ans]
+            });
+        }
+
+        if (q.explain) { this.explain = q.explain; }
+
+        var self = this;
+        setTimeout(function () {
+            self.next();
+        }, FEEDBACK_MS);
+    },
+
+    next: function () {
+        this.idx++;
+        if (this.idx >= this.qs.length) {
+            this.finish();
+            return;
+        }
+        this.render();
+    },
+
+    /* ---------- 结算 ---------- */
+    finish: function () {
+        this.stopTick();
+        var total = this.qs.length;
+        var full = total * this.lv.score;
+        setResult({
+            levelName: this.lv.name,
+            score: this.score,
+            full: full,
+            correct: this.correct,
+            total: total,
+            wrongs: this.wrongs
+        });
+        this.qs = null;
         router.replace({ uri: 'pages/result/index' });
-      }
-    };
-
-    this.game = new Game(cb);
-    this.game.start(this.rounds);
-  },
-
-  /** 3 秒倒计时 */
-  startCountdown(seconds) {
-    const self = this;
-    let n = seconds;
-    this.countdown = String(n);
-    this.cdTimer = setInterval(function () {
-      n--;
-      self.countdown = String(n > 0 ? n : '');
-      if (n <= 0) {
-        clearInterval(self.cdTimer);
-        self.cdTimer = null;
-        self.game.beginRound();
-      }
-    }, 1000);
-  },
-
-  /** 渲染题目 */
-  renderQuestion(info) {
-    const rec = info.record;
-    this.currentRecord = rec;
-    const q = rec.question;
-
-    this.turnLabel = '轮到 ' + this.players[info.player];
-    this.scoreText = info.scores[0] + ' : ' + info.scores[1];
-    this.timerText = String(rec.timeLimit);
-    this.timerColor = '#99FFFFFF';
-    this.progress = String(Math.round((rec.index / rec.total) * 100));
-
-    // 材料是解题情境，不能截断（截断会导致题目无法作答）。
-    // 整个题干区在可滚动 list 内，长材料通过滑动查看。
-    this.material = q.m ? q.m : '';
-
-    // 题干
-    this.stem = q.s;
-
-    // 配图
-    this.figureSrc = q.g ? '/common/img/fig_' + q.g + '.png' : '';
-
-    // 内容较长时提示上滑（材料 + 题干 + 配图 会把选项推到屏幕外）
-    const longContent = (q.m ? q.m.length : 0) > 40 || q.s.length > 26 || !!q.g;
-    this.hasMore = longContent;
-
-    // 选项
-    this.opt0 = rec.options[0];
-    this.opt1 = rec.options[1];
-    this.opt2 = rec.options[2];
-    this.opt3 = rec.options[3];
-    this.key0 = LETTERS[0];
-    this.key1 = LETTERS[1];
-    this.key2 = LETTERS[2];
-    this.key3 = LETTERS[3];
-    this.resetOptionColors();
-  },
-
-  resetOptionColors() {
-    this.k0Color = '#2E6BE6';
-    this.k1Color = '#2E6BE6';
-    this.k2Color = '#2E6BE6';
-    this.k3Color = '#2E6BE6';
-    this.t0Color = '#FFFFFF';
-    this.t1Color = '#FFFFFF';
-    this.t2Color = '#FFFFFF';
-    this.t3Color = '#FFFFFF';
-  },
-
-  /** 渲染答案反馈 */
-  renderFeedback(info) {
-    const rec = info.record;
-    const q = rec.question;
-    if (rec.timeout) {
-      this.fbTitle = '超时未答';
-      this.fbColor = '#F59E0B';
-    } else if (rec.correct) {
-      this.fbTitle = '答对了 +' + rec.points;
-      this.fbColor = '#16A34A';
-    } else {
-      this.fbTitle = '答错了';
-      this.fbColor = '#EF4444';
     }
-    this.fbAnswer = '正确答案 ' + LETTERS[rec.answer] + '. ' + rec.options[rec.answer];
-    this.fbExplain = q.e ? q.e : '';
-    this.nextLabel = '继续';
-
-    // 高亮：正确项绿，错选项红
-    this.resetOptionColors();
-    const ansKey = 'k' + rec.answer + 'Color';
-    this[ansKey] = '#16A34A';
-    if (rec.choice !== null && rec.choice !== rec.answer) {
-      this['k' + rec.choice + 'Color'] = '#EF4444';
-    }
-  },
-
-  /** 选择难度 */
-  pickLevel(level) {
-    if (!this.game || this.game.phase !== 'select') {
-      return;
-    }
-    // 本轮由还没选的一方来选
-    const lane0 = this.game.lanes[0];
-    const lane1 = this.game.lanes[1];
-    const player = lane0.level ? 1 : 0;
-    this.game.selectLevel(player, level);
-  },
-
-  /** 作答 */
-  choose(index) {
-    if (!this.game || this.stage !== 'play') {
-      return;
-    }
-    this.game.answer(index);
-  },
-
-  /** 反馈页点击继续 */
-  nextStep() {
-    if (!this.game) {
-      return;
-    }
-    this.game.resumeAfterReveal(this.feedbackPlayer);
-  },
-
-  /** 进入下一轮 */
-  nextRound() {
-    if (this.game) {
-      this.game.startNextRound();
-    }
-  },
-
-  /** 截断长文本 */
-  truncate(text, max) {
-    const t = String(text || '');
-    if (t.length <= max) {
-      return t;
-    }
-    return t.slice(0, max) + '…';
-  },
-
-  /** 右滑：回到设置页 */
-  touchMove(e) {
-    if (e.direction === 'right') {
-      if (this.game) {
-        this.game.quit();
-      }
-      // 右滑：有上一页则返回；已在栈底（首页）则退出应用
-      if (hasPrevious()) {
-        router.back();
-      } else {
-        router.replace({ uri: 'pages/index/index' });
-        app.terminate();
-      }
-    }
-  }
 };

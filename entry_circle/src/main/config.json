@@ -33,7 +33,6 @@
         "name": ".MainAbility",
         "pages": [
           "pages/index/index",
-          "pages/setup/index",
           "pages/play/index",
           "pages/result/index"
         ]

@@ -1,32 +1,44 @@
-<div class="container" onswipe="touchMove">
-  <!-- 顶部状态区 -->
-  <div class="topbar">
-    <text class="brand">地理PK课堂</text>
-    <text class="ver">{{ver}}</text>
+<div class="page">
+  <div class="hd">
+    <text class="title">地理刷题</text>
+    <text class="sub">2400 道高考真题</text>
   </div>
 
-  <!-- 主内容区 -->
-  <div class="main">
-    <div class="card">
-      <text class="cardTitle">对战模式</text>
-      <text class="cardSub">轮流对战 · 一表两人</text>
+  <div class="body">
+    <div class="card c1 {{sel1}}" onclick="pick('b')">
+      <div class="row">
+        <text class="stars">{{s1}}</text>
+        <text class="name">{{n1}}</text>
+      </div>
+      <text class="meta">{{m1}}</text>
     </div>
 
-    <div class="card">
-      <text class="cardTitle">题库</text>
-      <text class="cardSub">{{bankDesc}}</text>
+    <div class="card c2 {{sel2}}" onclick="pick('a')">
+      <div class="row">
+        <text class="stars">{{s2}}</text>
+        <text class="name">{{n2}}</text>
+      </div>
+      <text class="meta">{{m2}}</text>
     </div>
 
-    <div class="card" onclick="goSetup">
-      <text class="cardTitle">{{rounds}} 轮对战</text>
-      <text class="cardSub">点击调整轮数与选手名 ›</text>
+    <div class="card c3 {{sel3}}" onclick="pick('c')">
+      <div class="row">
+        <text class="stars">{{s3}}</text>
+        <text class="name">{{n3}}</text>
+      </div>
+      <text class="meta">{{m3}}</text>
+    </div>
+
+    <div class="card c4 {{sel4}}" onclick="pick('f')">
+      <div class="row">
+        <text class="stars">{{s4}}</text>
+        <text class="name">{{n4}}</text>
+      </div>
+      <text class="meta">{{m4}}</text>
     </div>
   </div>
 
-  <!-- 操作区 -->
-  <div class="actions">
-    <div class="btnPrimary" onclick="goSetup">
-      <text class="btnPrimaryText">开始对战</text>
-    </div>
+  <div class="ft">
+    <text class="hint">{{hint}}</text>
   </div>
 </div>

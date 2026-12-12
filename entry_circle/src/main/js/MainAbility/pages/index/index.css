@@ -1,89 +1,108 @@
-/* 首页 · 圆表 466×466
-   圆表铁律：内容必须居中并收进中心安全圆（约 72% ≈ 335px），
-   四角是圆弧裁切区，顶部/底部不放关键信息（表冠与弧边占据）。 */
-
-.container {
+.page {
   width: 100%;
   height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #0b1220;
+  padding: 10px 12px;
+}
+
+.hd {
+  width: 100%;
+  height: 17%;
+  display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background-color: #0B0E14;
 }
 
-/* 顶部状态区：收窄并居中，避开弧形区 */
-.topbar {
-  width: 72%;
-  height: 52px;
-  flex-direction: row;
+.title {
+  font-size: 34px;
+  color: #e9eefc;
+}
+
+.sub {
+  font-size: 17px;
+  color: #7f8db0;
+  margin-top: 4px;
+}
+
+.body {
+  width: 100%;
+  height: 72%;
+  display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  align-items: center;
-}
-
-.brand {
-  font-size: 23px;
-  color: #FFFFFF;
-}
-
-.ver {
-  font-size: 18px;
-  color: #4DFFFFFF;
-}
-
-/* 主内容区：居中安全圆 */
-.main {
-  width: 72%;
-  flex: 1;
-  justify-content: center;
-  align-items: center;
 }
 
 .card {
   width: 100%;
-  height: 84px;
-  margin-bottom: 12px;
-  padding-left: 16px;
-  padding-right: 16px;
-  border-radius: 20px;
-  background-color: #161B26;
-  border-left-width: 5px;
-  border-left-color: #2E6BE6;
+  height: 23%;
+  background-color: #16203a;
+  border-radius: 14px;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
 }
 
-.cardTitle {
-  font-size: 26px;
-  color: #FFFFFF;
+.c1 {
+  background-color: #1a2b4a;
 }
 
-.cardSub {
-  font-size: 18px;
-  color: #99FFFFFF;
-  margin-top: 5px;
-  text-align: center;
+.c2 {
+  background-color: #1b3043;
 }
 
-/* 操作区：按钮收进安全圆 */
-.actions {
-  width: 72%;
-  height: 108px;
-  padding-bottom: 12px;
+.c3 {
+  background-color: #1d2a3f;
+}
+
+.c4 {
+  background-color: #2a2140;
+}
+
+.row {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.stars {
+  width: 42%;
+  font-size: 19px;
+  color: #f7b500;
+}
+
+.name {
+  width: 58%;
+  font-size: 28px;
+  color: #ffffff;
+  text-align: right;
+}
+
+.meta {
+  width: 100%;
+  font-size: 16px;
+  color: #8fa0c4;
+  margin-top: 3px;
+}
+
+.sel {
+  background-color: #2f4f8f;
+}
+
+.ft {
+  width: 100%;
+  height: 11%;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
 }
 
-.btnPrimary {
-  width: 100%;
-  height: 60px;
-  border-radius: 30px;
-  background-color: #2E6BE6;
-  justify-content: center;
-  align-items: center;
-}
-
-.btnPrimaryText {
-  width: 100%;
-  text-align: center;
-  font-size: 26px;
-  color: #FFFFFF;
+.hint {
+  font-size: 16px;
+  color: #5b6a8c;
 }
