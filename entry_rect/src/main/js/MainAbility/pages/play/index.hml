@@ -1,7 +1,7 @@
 <div class="page">
   <div class="hd">
     <text class="prog">{{progText}}</text>
-    <text class="timer {{timerCls}}">{{timeText}}</text>
+    <text class="timer" style="color: {{timerColor}}">{{timeText}}</text>
   </div>
 
   <div class="barWrap">
@@ -21,16 +21,16 @@
         <image class="fig" src="{{fig}}"></image>
       </div>
 
-      <div class="opt {{c1}}" onclick="choose(0)">
+      <div class="opt" style="background-color: {{bg1}}" onclick="choose(0)">
         <text class="optT">{{o1}}</text>
       </div>
-      <div class="opt {{c2}}" onclick="choose(1)">
+      <div class="opt" style="background-color: {{bg2}}" onclick="choose(1)">
         <text class="optT">{{o2}}</text>
       </div>
-      <div class="opt {{c3}}" onclick="choose(2)">
+      <div class="opt" style="background-color: {{bg3}}" onclick="choose(2)">
         <text class="optT">{{o3}}</text>
       </div>
-      <div class="opt {{c4}}" onclick="choose(3)">
+      <div class="opt" style="background-color: {{bg4}}" onclick="choose(3)">
         <text class="optT">{{o4}}</text>
       </div>
 
@@ -39,6 +39,6 @@
   </list>
 
   <div class="ft" if="{{fbText}}">
-    <text class="fb {{fbCls}}">{{fbText}}</text>
+    <text class="fb" style="color: {{fbColor}}">{{fbText}}</text>
   </div>
 </div>

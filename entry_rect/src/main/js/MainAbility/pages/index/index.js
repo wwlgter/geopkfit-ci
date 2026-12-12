@@ -8,7 +8,7 @@ export default {
         n1: '基础', n2: '进阶', n3: '竞赛', n4: '全覆盖',
         s1: '★', s2: '★★', s3: '★★★', s4: '★★★★',
         m1: '', m2: '', m3: '', m4: '',
-        sel1: '', sel2: '', sel3: '', sel4: '',
+        bg1: '#1a2b4a', bg2: '#1b3043', bg3: '#1d2a3f', bg4: '#2a2140',
         hint: '选择一个难度开始',
         blink: 0
     },
@@ -60,10 +60,10 @@ export default {
     },
 
     clearSel: function () {
-        this.sel1 = '';
-        this.sel2 = '';
-        this.sel3 = '';
-        this.sel4 = '';
+        this.bg1 = '#1a2b4a';
+        this.bg2 = '#1b3043';
+        this.bg3 = '#1d2a3f';
+        this.bg4 = '#2a2140';
         this.hint = '选择一个难度开始';
     },
 
@@ -72,14 +72,12 @@ export default {
         this._busy = true;
         this.stopBlink();
 
-        this.sel1 = '';
-        this.sel2 = '';
-        this.sel3 = '';
-        this.sel4 = '';
-        if (key === 'b') { this.sel1 = 'sel'; }
-        if (key === 'a') { this.sel2 = 'sel'; }
-        if (key === 'c') { this.sel3 = 'sel'; }
-        if (key === 'f') { this.sel4 = 'sel'; }
+        this.clearSel();
+        var SEL = '#2f4f8f';
+        if (key === 'b') { this.bg1 = SEL; }
+        if (key === 'a') { this.bg2 = SEL; }
+        if (key === 'c') { this.bg3 = SEL; }
+        if (key === 'f') { this.bg4 = SEL; }
 
         var lv = LEVELS[key] || LEVELS.b;
         this.hint = '正在载入「' + lv.name + '」题库…';

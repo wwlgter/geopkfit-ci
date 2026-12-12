@@ -6,22 +6,32 @@ import { getLevel, setResult } from '../../common/session';
 var FEEDBACK_MS = 1500;
 var LETTERS = ['A', 'B', 'C', 'D'];
 
+var OPT_NORMAL = '#16203a';
+var OPT_RIGHT = '#14532d';
+var OPT_WRONG = '#5c1a24';
+var OPT_DIM = '#121a2e';
+var T_NORMAL = '#6fd08c';
+var T_WARN = '#ffb454';
+var T_DANGER = '#ff5f6d';
+var FB_OK = '#6fd08c';
+var FB_BAD = '#ff6b7a';
+
 export default {
     data: {
         stage: 'loading',
         loadText: '正在载入题库…',
         progText: '载入中',
         timeText: '',
-        timerCls: '',
+        timerColor: '#6fd08c',
         progPct: 0,
         stem: '',
         material: '',
         fig: '',
         explain: '',
         o1: '', o2: '', o3: '', o4: '',
-        c1: '', c2: '', c3: '', c4: '',
+        bg1: '#16203a', bg2: '#16203a', bg3: '#16203a', bg4: '#16203a',
         fbText: '',
-        fbCls: ''
+        fbColor: '#8fa0c4'
     },
 
     onInit: function () {
@@ -74,7 +84,7 @@ export default {
 
         this.answered = false;
         this.fbText = '';
-        this.fbCls = '';
+        this.fbColor = '#8fa0c4';
         this.explain = '';
 
         this.stem = q.stem;
@@ -86,10 +96,10 @@ export default {
         this.o3 = q.options[2] || '';
         this.o4 = q.options[3] || '';
 
-        this.c1 = '';
-        this.c2 = '';
-        this.c3 = '';
-        this.c4 = '';
+        this.bg1 = OPT_NORMAL;
+        this.bg2 = OPT_NORMAL;
+        this.bg3 = OPT_NORMAL;
+        this.bg4 = OPT_NORMAL;
 
         this.progText = '第 ' + (this.idx + 1) + ' / ' + this.qs.length + ' 题';
         this.progPct = Math.round((this.idx) / this.qs.length * 100);
@@ -102,11 +112,11 @@ export default {
     updateTimerText: function () {
         this.timeText = this.timeLeft + 's';
         if (this.timeLeft <= 3) {
-            this.timerCls = 'timerDanger';
+            this.timerColor = T_DANGER;
         } else if (this.timeLeft <= 7) {
-            this.timerCls = 'timerWarn';
+            this.timerColor = T_WARN;
         } else {
-            this.timerCls = '';
+            this.timerColor = T_NORMAL;
         }
     },
 
@@ -152,15 +162,15 @@ export default {
 
         /* 高亮 */
         if (ok) {
-            this.c1 = (ans === 0) ? 'optRight' : 'optDim';
-            this.c2 = (ans === 1) ? 'optRight' : 'optDim';
-            this.c3 = (ans === 2) ? 'optRight' : 'optDim';
-            this.c4 = (ans === 3) ? 'optRight' : 'optDim';
+            this.bg1 = (ans === 0) ? OPT_RIGHT : OPT_DIM;
+            this.bg2 = (ans === 1) ? OPT_RIGHT : OPT_DIM;
+            this.bg3 = (ans === 2) ? OPT_RIGHT : OPT_DIM;
+            this.bg4 = (ans === 3) ? OPT_RIGHT : OPT_DIM;
         } else {
-            this.c1 = (ans === 0) ? 'optRight' : (picked === 0 ? 'optWrong' : 'optDim');
-            this.c2 = (ans === 1) ? 'optRight' : (picked === 1 ? 'optWrong' : 'optDim');
-            this.c3 = (ans === 2) ? 'optRight' : (picked === 2 ? 'optWrong' : 'optDim');
-            this.c4 = (ans === 3) ? 'optRight' : (picked === 3 ? 'optWrong' : 'optDim');
+            this.bg1 = (ans === 0) ? OPT_RIGHT : (picked === 0 ? OPT_WRONG : OPT_DIM);
+            this.bg2 = (ans === 1) ? OPT_RIGHT : (picked === 1 ? OPT_WRONG : OPT_DIM);
+            this.bg3 = (ans === 2) ? OPT_RIGHT : (picked === 2 ? OPT_WRONG : OPT_DIM);
+            this.bg4 = (ans === 3) ? OPT_RIGHT : (picked === 3 ? OPT_WRONG : OPT_DIM);
         }
 
         /* 计分 */
@@ -168,12 +178,12 @@ export default {
             this.correct++;
             this.score += this.lv.score;
             this.fbText = '✓ 答对了  +' + this.lv.score;
-            this.fbCls = 'fbOk';
+            this.fbColor = FB_OK;
             vibrate('soft');
         } else {
             this.fbText = '✗ 答错了　正确答案 ' + LETTERS[ans]
                 + (picked < 0 ? '（超时）' : '');
-            this.fbCls = 'fbBad';
+            this.fbColor = FB_BAD;
             vibrate('normal');
             this.wrongs.push({
                 stem: q.stem,
