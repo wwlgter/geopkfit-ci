@@ -298,11 +298,11 @@ export default {
 
         if (ok) {
             this.correct = this.correct + 1;
-            this.fbText = '✓ 答对了';
+            this.fbText = '回答正确';
             this.fbColor = FB_OK;
             vibrate('soft');
         } else {
-            this.fbText = '✗ 答错 · 正确答案 ' + LETTERS[ans];
+            this.fbText = '回答错误 · 正确答案 ' + LETTERS[ans];
             this.fbColor = FB_BAD;
             vibrate('normal');
             this.wrongs.push({ q: q, picked: picked });
