@@ -1,8 +1,8 @@
 /**
  * 题库加载器（全回调式，无 Promise）
  *
- * 题库已去掉所有「读图」题，按 40 题一片切成 19 个 ~10KB 分片。
- * 一局最多 20 题 → 只需读 1 个随机分片，速度最快。
+ * 题库按「每片 30 题」切成若干分片，每片约 13KB。
+ * 一局最多 20 题 → 每片里自然/人文各约 15 题，读 1~2 片就够。
  * 大文件不进 JS 堆（512KB 限制），每次只把需要的几十题拉进来。
  */
 import { readRaw, readAll } from './file';
@@ -41,6 +41,13 @@ function shuffle(arr) {
     return a;
 }
 
+/** 表盘屏幕小：超长文字先截断，避免撑破固定高度而重叠 */
+function clip(s, n) {
+    s = (s === null || s === undefined) ? '' : ('' + s);
+    if (s.length <= n) { return s; }
+    return s.substring(0, n - 1) + '…';
+}
+
 /** 选项随机重排，并同步正确答案下标 */
 function normalize(q) {
     var opts = q.o;
@@ -53,17 +60,42 @@ function normalize(q) {
     var newOpts = [];
     var newAns = 0;
     for (i = 0; i < order.length; i++) {
-        newOpts.push(opts[order[i]]);
+        newOpts.push(clip(opts[order[i]], 20));
         if (order[i] === ans) { newAns = i; }
     }
     return {
-        stem: q.s,
+        stem: clip(q.s, 70),
         options: newOpts,
         answer: newAns,
-        material: q.m || '',
-        explain: q.e || '',
-        knowledge: q.k || ''
+        material: clip(q.m || '', 44),
+        explain: clip(q.e || '', 130),
+        knowledge: clip(q.k || '', 8),
+        tag: (q.g === '人文') ? '人文' : '自然'
     };
+}
+
+/**
+ * 从题池里挑一局：自然 / 人文各一半，某一类不够时用另一类补
+ */
+function pickBalanced(pool, need) {
+    var nat = [];
+    var hum = [];
+    var i;
+    for (i = 0; i < pool.length; i++) {
+        var q = pool[i];
+        if (!q || !q.o || q.o.length < 4) { continue; }
+        if (q.g === '人文') { hum.push(q); } else { nat.push(q); }
+    }
+    nat = shuffle(nat);
+    hum = shuffle(hum);
+
+    var half = Math.floor(need / 2);
+    var out = [];
+    for (i = 0; i < half && i < nat.length; i++) { out.push(nat[i]); }
+    for (i = 0; i < (need - half) && i < hum.length; i++) { out.push(hum[i]); }
+    for (i = half; i < nat.length && out.length < need; i++) { out.push(nat[i]); }
+    for (i = (need - half); i < hum.length && out.length < need; i++) { out.push(hum[i]); }
+    return shuffle(out);
 }
 
 function loadManifest(cb) {
@@ -97,20 +129,18 @@ export function drawQuestions(cb) {
 
         function finish() {
             if (!pool.length) { cb(-2, null); return; }
-            var picked = shuffle(pool);
-            var out = [];
-            for (var k = 0; k < picked.length && out.length < need; k++) {
-                var q = picked[k];
-                if (!q || !q.o || q.o.length < 4) { continue; }
-                out.push(normalize(q));
-            }
+            var picked = pickBalanced(pool, need);
             pool = null;
-            if (!out.length) { cb(-3, null); return; }
+            if (!picked.length) { cb(-3, null); return; }
+            var out = [];
+            for (var k = 0; k < picked.length; k++) {
+                out.push(normalize(picked[k]));
+            }
             cb(null, out);
         }
 
         function step() {
-            if (pool.length >= need || i >= files.length || guard > 6) {
+            if (pool.length >= need || i >= files.length || guard > 3) {
                 finish();
                 return;
             }

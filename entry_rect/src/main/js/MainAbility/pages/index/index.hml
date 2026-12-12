@@ -5,7 +5,7 @@
     <div class="hero">
       <text class="t1">地理刷题</text>
       <div class="accent"></div>
-      <text class="t2">随机选题 · 不限时</text>
+      <text class="t2">{{subTitle}}</text>
     </div>
 
     <div class="homeBody">
@@ -24,19 +24,28 @@
   <!-- ============ 答题 ============ -->
   <div class="view" if="{{vQuiz}}">
     <div class="topRow">
-      <text class="prog">{{progText}}</text>
+      <div class="tleft">
+        <text class="prog">{{progText}}</text>
+        <div class="tag">
+          <text class="tagT">{{tag}}</text>
+        </div>
+      </div>
       <div class="quit" onclick="tapQuit">
         <text class="quitT">退出</text>
       </div>
     </div>
 
-    <div class="pbar">
-      <div class="pfill" style="width: {{barW}}"></div>
+    <div class="pbarWrap">
+      <div class="pbar">
+        <div class="pfill" style="width: {{barW}}"></div>
+      </div>
     </div>
 
     <div class="qArea">
-      <text class="material">{{material}}</text>
-      <text class="stem">{{stem}}</text>
+      <text class="material" if="{{hasMat}}">{{material}}</text>
+      <text class="stem" if="{{notAnswered}}">{{stem}}</text>
+      <text class="fb" if="{{answered}}" style="color: {{fbColor}}">{{fbText}}</text>
+      <text class="expT" if="{{answered}}">{{explain}}</text>
     </div>
 
     <div class="optArea">
@@ -55,18 +64,17 @@
     </div>
 
     <div class="ft">
-      <text class="fb" if="{{answered}}" style="color: {{fbColor}}">{{fbText}}</text>
       <div class="next" if="{{answered}}" onclick="tapNext">
-        <text class="nextT">下一题</text>
+        <text class="nextT">{{nextLabel}}</text>
       </div>
-      <text class="hint" if="{{notAnswered}}">旋转旋钮或点选项作答</text>
+      <text class="hint" if="{{notAnswered}}">点选项作答 · 表冠可选中</text>
     </div>
   </div>
 
   <!-- ============ 结算 ============ -->
   <div class="view" if="{{vDone}}">
-    <div class="hero">
-      <text class="label">正确率</text>
+    <div class="hero2">
+      <text class="label">本轮正确率</text>
       <text class="big">{{acc}}%</text>
       <div class="accWrap">
         <div class="accFill" style="width: {{accW}}"></div>
@@ -76,14 +84,43 @@
     </div>
 
     <div class="doneBody">
-      <text class="kp" if="{{kpText}}">{{kpText}}</text>
+      <div class="btn2" if="{{hasWrong}}" onclick="tapReview">
+        <text class="btn2T">错题回顾 · {{wrongN}} 题</text>
+      </div>
 
       <div class="btn" onclick="tapAgain">
         <text class="btnT">再来一局</text>
       </div>
 
-      <div class="btn2" onclick="tapHome">
-        <text class="btn2T">返回首页</text>
+      <div class="btn3" onclick="tapHome">
+        <text class="btn3T">返回首页</text>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 错题回顾 ============ -->
+  <div class="view" if="{{vRev}}">
+    <div class="topRow">
+      <div class="tleft">
+        <text class="prog">{{rProg}}</text>
+      </div>
+      <div class="quit" onclick="tapRevExit">
+        <text class="quitT">返回</text>
+      </div>
+    </div>
+
+    <div class="revArea">
+      <text class="rStem">{{rStem}}</text>
+      <text class="rAns">{{rAns}}</text>
+      <text class="rExp">{{rExp}}</text>
+    </div>
+
+    <div class="revFt">
+      <div class="pager" onclick="tapRevPrev">
+        <text class="pagerT">上一题</text>
+      </div>
+      <div class="pager" onclick="tapRevNext">
+        <text class="pagerT">下一题</text>
       </div>
     </div>
   </div>
@@ -109,8 +146,10 @@
         </div>
       </div>
 
-      <text class="note">{{note}}</text>
-      <text class="note2">{{note2}}</text>
+      <text class="infoT">{{bankText}}</text>
+      <text class="infoT2">自然地理 / 人文地理 各一半</text>
+      <text class="infoT2">答完即出解析 · 错题可回顾</text>
+      <text class="author">作者：wwlgter</text>
 
       <div class="btn2" onclick="tapHome">
         <text class="btn2T">返回</text>

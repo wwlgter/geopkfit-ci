@@ -3,7 +3,7 @@ import { loadCfg, getCfg, setPerRound, bankTotal } from '../../common/store';
 import { vibrate } from '../../common/util';
 
 /* 单页应用：不用 @system.router（真机上跳转无效）、不用定时器。
-   四个界面靠 vHome / vQuiz / vDone / vSet 切换。
+   五个界面靠 vHome / vQuiz / vDone / vRev / vSet 切换。
    布局铁律：每个容器都写死高度，只有 <text> 自适应。 */
 
 var LETTERS = ['A', 'B', 'C', 'D'];
@@ -15,7 +15,7 @@ var OPT_RIGHT = '#17573a';
 var OPT_WRONG = '#5c1a24';
 var OPT_DIM = '#101828';
 
-var FB_OK = '#35d07f';
+var FB_OK = '#3ddc84';
 var FB_BAD = '#ff6b7a';
 var FB_IDLE = '#93a5c9';
 
@@ -32,19 +32,22 @@ export default {
         vHome: true,
         vQuiz: false,
         vDone: false,
+        vRev: false,
         vSet: false,
 
         crownVal: 0,
         sel: 0,
 
         tip: '',
+        subTitle: '离线题库 · 随机出题',
         perRound: 10,
-        note: '',
-        note2: '',
+        bankText: '',
 
         progText: '',
+        tag: '自然',
         barW: '0%',
         material: '',
+        hasMat: false,
         stem: '',
         oa: '',
         ob: '',
@@ -58,13 +61,21 @@ export default {
         notAnswered: true,
         fbText: '',
         fbColor: '#93a5c9',
+        explain: '',
+        nextLabel: '下一题',
 
         acc: 0,
         accW: '0%',
         correct: 0,
         total: 0,
         grade: '',
-        kpText: '',
+        hasWrong: false,
+        wrongN: 0,
+
+        rProg: '',
+        rStem: '',
+        rAns: '',
+        rExp: '',
 
         c10: '#15203a',
         c15: '#15203a',
@@ -79,6 +90,7 @@ export default {
         this.idx = 0;
         this.correct = 0;
         this.wrongs = [];
+        this.rIdx = 0;
         this.answeredNow = false;
         this._crownLast = 0;
         this._crownAcc = 0;
@@ -86,8 +98,7 @@ export default {
         this._picked = -1;
 
         this.tip = '题库载入中…';
-        this.note = '题库共 ' + bankTotal() + ' 题 · 离线可用';
-        this.note2 = '按课标整理 · 已剔除读图题';
+        this.bankText = '题库共 ' + bankTotal() + ' 题 · 全部离线';
 
         this.refreshCfg();
         this.preload();
@@ -210,6 +221,7 @@ export default {
         this.vHome = false;
         this.vQuiz = false;
         this.vDone = false;
+        this.vRev = false;
         this.vSet = true;
     },
 
@@ -218,9 +230,11 @@ export default {
         this.idx = 0;
         this.correct = 0;
         this.wrongs = [];
+        this.rIdx = 0;
         this.vHome = false;
         this.vQuiz = true;
         this.vDone = false;
+        this.vRev = false;
         this.vSet = false;
         this.renderQ();
     },
@@ -236,9 +250,12 @@ export default {
         this.notAnswered = true;
         this.fbText = '';
         this.fbColor = FB_IDLE;
+        this.explain = '';
 
         this.material = q.material || '';
+        this.hasMat = !!this.material;
         this.stem = q.stem;
+        this.tag = (q.tag === '人文') ? '人文' : '自然';
 
         this.oa = LETTERS[0] + SP + q.options[0];
         this.ob = LETTERS[1] + SP + q.options[1];
@@ -250,7 +267,8 @@ export default {
         this._picked = -1;
         this.paintOpts();
 
-        this.progText = '第 ' + (this.idx + 1) + ' / ' + this.qs.length + ' 题';
+        this.progText = (this.idx + 1) + ' / ' + this.qs.length;
+        this.nextLabel = (this.idx + 1 >= this.qs.length) ? '查看成绩' : '下一题';
         this.barW = Math.round(this.idx / this.qs.length * 100) + '%';
     },
 
@@ -276,21 +294,24 @@ export default {
         this._picked = ok ? -1 : picked;
         this.paintOpts();
 
+        this.explain = q.explain ? q.explain : '暂无解析。';
+
         if (ok) {
             this.correct = this.correct + 1;
-            this.fbText = '回答正确';
+            this.fbText = '✓ 答对了';
             this.fbColor = FB_OK;
             vibrate('soft');
         } else {
-            this.fbText = '回答错误　答案 ' + LETTERS[ans];
+            this.fbText = '✗ 答错 · 正确答案 ' + LETTERS[ans];
             this.fbColor = FB_BAD;
             vibrate('normal');
-            this.wrongs.push({ kp: q.knowledge || '' });
+            this.wrongs.push({ q: q, picked: picked });
         }
     },
 
     tapNext: function () {
         if (!this.answeredNow) { return; }
+        vibrate('soft');
         this.idx = this.idx + 1;
         if (this.idx >= this.qs.length) { this.finishRound(); return; }
         this.renderQ();
@@ -318,20 +339,12 @@ export default {
         else if (acc >= 60) { this.grade = '继续加油'; }
         else { this.grade = '再练一轮'; }
 
-        var kps = [];
-        var seen = {};
-        for (var i = 0; i < this.wrongs.length; i++) {
-            var k = this.wrongs[i].kp;
-            if (!k || seen[k]) { continue; }
-            seen[k] = 1;
-            kps.push(k);
-            if (kps.length >= 3) { break; }
-        }
-        this.kpText = kps.length ? ('错题考点：' + kps.join('、')) : '';
+        this.wrongN = this.wrongs.length;
+        this.hasWrong = this.wrongs.length > 0;
 
-        this.qs = null;
         this.vQuiz = false;
         this.vDone = true;
+        this.vRev = false;
     },
 
     tapAgain: function () {
@@ -354,12 +367,53 @@ export default {
         this.vDone = false;
         this.vSet = false;
         this.vQuiz = false;
+        this.vRev = false;
         this.vHome = true;
         this.refreshCfg();
         if (wasSet || !this.qs) {
             this.tip = '题库载入中…';
             this.preload();
         }
+    },
+
+    /* ---------- 错题回顾 ---------- */
+    tapReview: function () {
+        vibrate('soft');
+        if (!this.wrongs.length) { return; }
+        this.rIdx = 0;
+        this.renderRev();
+        this.vDone = false;
+        this.vRev = true;
+    },
+
+    renderRev: function () {
+        var w = this.wrongs[this.rIdx];
+        if (!w) { return; }
+        var q = w.q;
+        this.rProg = '错题 ' + (this.rIdx + 1) + ' / ' + this.wrongs.length;
+        this.rStem = q.stem;
+        this.rAns = '你选 ' + LETTERS[w.picked] + ' · 正确 ' + LETTERS[q.answer];
+        this.rExp = q.explain ? q.explain : '暂无解析。';
+    },
+
+    tapRevPrev: function () {
+        vibrate('soft');
+        if (this.rIdx <= 0) { return; }
+        this.rIdx = this.rIdx - 1;
+        this.renderRev();
+    },
+
+    tapRevNext: function () {
+        vibrate('soft');
+        if (this.rIdx + 1 >= this.wrongs.length) { return; }
+        this.rIdx = this.rIdx + 1;
+        this.renderRev();
+    },
+
+    tapRevExit: function () {
+        vibrate('soft');
+        this.vRev = false;
+        this.vDone = true;
     },
 
     /* ---------- 设置 ---------- */
