@@ -199,12 +199,12 @@
   width: 88%;
   font-size: 16px;
   text-align: center;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .next {
   width: 84%;
-  height: 42px;
+  height: 40px;
   background-color: #3f7dff;
   border-radius: 16px;
   display: flex;
