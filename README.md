@@ -33,7 +33,7 @@
 | **轻量级穿戴应用 Lite Wearable（JS + HML/CSS）** | ✅ 本工程采用 |
 | 原生 ArkUI 穿戴应用（ArkTS + HAP，`deviceTypes: ["wearable"]`） | ❌ 需更高系统版本，FIT 3 装不上 |
 
-FIT 3 不支持侧载，只能通过「运动健康 App > 设备 > 应用市场」安装，
+FIT 3 不支持普通侧载，只接受**签名与设备都匹配**的包；普通用户只能通过「运动健康 App > 设备 > 应用市场」安装，
 上架必须走 AppGallery Connect，且要同时覆盖圆表和方表——
 应用市场按 `distroFilter` 分发，只声明一种形状，另一类机型就装不到。
 
@@ -84,13 +84,48 @@ FORCE_P7B_BUNDLE=1 node tools/sign/sign-app-to-hap.js split/<m>.app certs/app.p7
 
 ---
 
-## 装到手表
+## 装到自己的手表
 
 1. 手机装「应用调测助手」+「运动健康」，把手表和手机配对
 2. 把 `.hap` 放进手机 `/sdcard/haps/`
 3. 调测助手 → Lite Wearable → 连接设备 → 应用管理 → 安装
 
 调测助手有缓存，没看到新包就彻底退出重进一次。
+
+---
+
+## 别人能不能装？——不能直接装，只有三条路
+
+**结论：把 Release 里的 `geopkfit_rect.hap` 发给别人，他装不上。**
+
+原因：这个 hap 是用 **AGC 调试证书**（`certs/app.p7b`）签的，证书里写死了调试设备的 UDID
+（`FC67…6161`，即作者这块表）。签名校验会把别人的表判定为「设备不在证书中」，调测助手直接报错。
+这是鸿蒙穿戴调试签名的机制，不是包做坏了。
+
+想让别人用，只有三条路：
+
+### A. 他自己编译（不用上架，但要一台电脑 + 华为账号实名）
+
+1. fork / 下载本仓库
+2. AGC 里创建应用（或用同样的 `bundleName: com.geopk.watch`）
+3. AGC → 证书、APP ID 和设备 → **新增调试设备**，填他手表的 UDID
+   （调测助手连上表后能看到；或手表「设置 → 关于」里的设备标识）
+4. 用他自己的调试证书替换 `certs/app.p7b`，并把 `tools/sign/sign-app-to-hap.js` 里的私钥换成他自己的
+5. push 触发 GitHub Actions，从 artifact 里下载 `geopkfit_rect.hap`，用调测助手安装
+
+> 现在的 CI 是**全自动**的：换掉证书 + 私钥，什么都不用改就能出他自己能装的包。
+
+### B. 上架应用市场（唯一能让陌生人安装的方式）★ 推荐
+
+上架后用户不需要证书、不需要电脑，在「运动健康 → 设备 → 应用市场」里搜到就能装。
+门槛：AGC 实名 → 邮件 `agconnect@huawei.com` 申请**穿戴设备发布权限** → 发布证书 + 发布 Profile
+→ `versionCode` 提升 → 软著/资质。详见 [GeoPKFit-交接文档.md](GeoPKFit-交接文档.md)。
+
+### C. 同一个证书下加设备（多设备调试）
+
+AGC 的调试证书可以**追加多个设备 UDID**（有数量上限）。把对方的 UDID 加进去、重新下载 `app.p7b`
+替换 `certs/app.p7b` 后重新跑一次 CI，出来的包这些表都能装。
+适合「就几个朋友的表」，不适合公开发布。
 
 ---
 
@@ -116,7 +151,8 @@ FORCE_P7B_BUNDLE=1 node tools/sign/sign-app-to-hap.js split/<m>.app certs/app.p7
 
 ---
 
-## 上架
+## 上架（= 让别人能装的正路）
 
-穿戴应用发布需先在 AGC 完成实名，再把开发者信息发 `agconnect@huawei.com` 申请开通。
-详见 [GeoPKFit-交接文档.md](GeoPKFit-交接文档.md)。
+穿戴应用发布需先在 AGC 完成实名，再把开发者信息发 `agconnect@huawei.com` 申请开通穿戴发布权限，
+然后配**发布证书 + 发布 Profile**、提升 `versionCode`，才能提交审核。
+详见 [GeoPKFit-交接文档.md](GeoPKFit-交接文档.md) 第十四节。
