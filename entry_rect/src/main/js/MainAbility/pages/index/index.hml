@@ -35,7 +35,7 @@
       <div class="pfill" style="width: {{barW}}"></div>
     </div>
 
-    <list class="main">
+    <list class="main" ref="mainList">
       <list-item class="item">
         <text class="material" if="{{material}}">{{material}}</text>
         <text class="stem">{{stem}}</text>
@@ -125,5 +125,7 @@
       </div>
     </div>
   </div>
+
+  <slider class="crown" ref="crown" min="-9999" max="9999" value="{{crownVal}}" onchange="onCrown"></slider>
 
 </div>

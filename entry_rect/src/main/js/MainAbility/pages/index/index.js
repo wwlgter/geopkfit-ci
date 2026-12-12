@@ -30,6 +30,8 @@ export default {
         vSet: false,
 
         taps: 0,
+        crownVal: 0,
+        sel: 0,
         tip: '题库载入中…',
         perRound: 10,
 
@@ -75,10 +77,62 @@ export default {
         this.correct = 0;
         this.wrongs = [];
         this.answeredNow = false;
+        this._crownLast = 0;
+        this._ans = -1;
+        this._picked = -1;
 
         this.note = '题库共 ' + bankTotal() + ' 题 · 离线可用';
         this.refreshCfg();
         this.preload();
+    },
+
+    onShow: function () {
+        this.focusCrown(true);
+    },
+
+    onHide: function () {
+        this.focusCrown(false);
+    },
+
+    focusCrown: function (on) {
+        try {
+            if (this.$refs && this.$refs.crown && this.$refs.crown.rotation) {
+                this.$refs.crown.rotation({ focus: on });
+            }
+        } catch (e) {}
+    },
+
+    /* ---------- 表冠旋转 ---------- */
+    onCrown: function (evt) {
+        var v = Number(evt && evt.value) || 0;
+        var d = v - this._crownLast;
+        this._crownLast = v;
+        if (!d) { return; }
+        this.taps = this.taps + 1;
+        this.moveSel(d > 0 ? 1 : -1);
+    },
+
+    moveSel: function (dir) {
+        if (!this.vQuiz || this.answeredNow) { return; }
+        this.sel = (this.sel + dir + 4) % 4;
+        this.paintOpts();
+    },
+
+    /* 选项底色：答完 → 对/错/置灰；未答 → 表冠高亮 */
+    paintOpts: function () {
+        var me = this;
+        function bg(i) {
+            if (me.answeredNow) {
+                if (i === me._ans) { return OPT_RIGHT; }
+                if (i === me._picked) { return OPT_WRONG; }
+                return OPT_DIM;
+            }
+            return (i === me.sel) ? '#24406f' : OPT_NORMAL;
+        }
+        this.bg1 = bg(0);
+        this.bg2 = bg(1);
+        this.bg3 = bg(2);
+        this.bg4 = bg(3);
     },
 
     /* ---------- 配置 ---------- */
@@ -162,6 +216,9 @@ export default {
         if (!q) { this.finishRound(); return; }
 
         this.answeredNow = false;
+        this._crownLast = 0;
+        this._ans = -1;
+        this._picked = -1;
         this.answered = false;
         this.notAnswered = true;
         this.fbText = '';
@@ -177,10 +234,10 @@ export default {
         this.oc = LETTERS[2] + SP + q.options[2];
         this.od = LETTERS[3] + SP + q.options[3];
 
-        this.bg1 = OPT_NORMAL;
-        this.bg2 = OPT_NORMAL;
-        this.bg3 = OPT_NORMAL;
-        this.bg4 = OPT_NORMAL;
+        this.sel = 0;
+        this._ans = q.answer;
+        this._picked = -1;
+        this.paintOpts();
 
         this.progText = '第 ' + (this.idx + 1) + ' / ' + this.qs.length + ' 题';
         this.barW = Math.round(this.idx / this.qs.length * 100) + '%';
@@ -207,20 +264,16 @@ export default {
         this.notAnswered = false;
         this.barW = Math.round((this.idx + 1) / this.qs.length * 100) + '%';
 
+        this._ans = ans;
+        this._picked = ok ? -1 : picked;
+        this.paintOpts();
+
         if (ok) {
-            this.bg1 = (ans === 0) ? OPT_RIGHT : OPT_DIM;
-            this.bg2 = (ans === 1) ? OPT_RIGHT : OPT_DIM;
-            this.bg3 = (ans === 2) ? OPT_RIGHT : OPT_DIM;
-            this.bg4 = (ans === 3) ? OPT_RIGHT : OPT_DIM;
             this.correct = this.correct + 1;
             this.fbText = '回答正确';
             this.fbColor = FB_OK;
             vibrate('soft');
         } else {
-            this.bg1 = (ans === 0) ? OPT_RIGHT : (picked === 0 ? OPT_WRONG : OPT_DIM);
-            this.bg2 = (ans === 1) ? OPT_RIGHT : (picked === 1 ? OPT_WRONG : OPT_DIM);
-            this.bg3 = (ans === 2) ? OPT_RIGHT : (picked === 2 ? OPT_WRONG : OPT_DIM);
-            this.bg4 = (ans === 3) ? OPT_RIGHT : (picked === 3 ? OPT_WRONG : OPT_DIM);
             this.fbText = '回答错误　答案 ' + LETTERS[ans];
             this.fbColor = FB_BAD;
             vibrate('normal');

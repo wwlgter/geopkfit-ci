@@ -370,3 +370,9 @@
   margin-top: 12px;
   margin-bottom: 14px;
 }
+
+/* 表冠：1x1 隐藏 slider，靠 change 事件读旋转方向 */
+.crown {
+  width: 1px;
+  height: 1px;
+}
