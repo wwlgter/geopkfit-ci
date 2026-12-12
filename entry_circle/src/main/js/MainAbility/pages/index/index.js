@@ -21,6 +21,9 @@ var FB_IDLE = '#93a5c9';
 
 var SEL_BG = '#2b4a8f';
 var IDLE_BG = '#15203a';
+/* 表冠灵敏度：每 1.25 个事件走一步（原来是 1.0），即降低 20% */
+var CROWN_STEP = 1.25;
+
 var SEL_T = '#ffffff';
 var IDLE_T = '#9fb0d4';
 
@@ -78,6 +81,7 @@ export default {
         this.wrongs = [];
         this.answeredNow = false;
         this._crownLast = 0;
+        this._crownAcc = 0;
         this._ans = -1;
         this._picked = -1;
 
@@ -111,9 +115,23 @@ export default {
         var d = v - this._crownLast;
         this._crownLast = v;
         if (!d) { return; }
-        if (!this.vQuiz || this.answeredNow) { return; }
-        this.sel = (this.sel + (d > 0 ? 1 : -1) + 4) % 4;
-        this.paintOpts();
+        if (!this.vQuiz || this.answeredNow) {
+            this._crownAcc = 0;
+            return;
+        }
+
+        /* 累计够 1.25 格才走一步：转同样的角度，移动次数比原来少 20% */
+        this._crownAcc = this._crownAcc + (d > 0 ? 1 : -1);
+
+        if (this._crownAcc >= CROWN_STEP) {
+            this._crownAcc = this._crownAcc - CROWN_STEP;
+            this.sel = (this.sel + 1) % 4;
+            this.paintOpts();
+        } else if (this._crownAcc <= -CROWN_STEP) {
+            this._crownAcc = this._crownAcc + CROWN_STEP;
+            this.sel = (this.sel + 3) % 4;
+            this.paintOpts();
+        }
     },
 
     /* 选项底色：答完 → 对/错/置灰；未答 → 旋钮高亮 */
@@ -209,6 +227,7 @@ export default {
 
         this.answeredNow = false;
         this._crownLast = 0;
+        this._crownAcc = 0;
         this.answered = false;
         this.notAnswered = true;
         this.fbText = '';
