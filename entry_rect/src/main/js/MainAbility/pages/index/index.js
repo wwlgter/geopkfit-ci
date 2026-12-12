@@ -1,18 +1,20 @@
 import { drawQuestions } from '../../common/bank';
-import { loadCfg, getCfg, setPerRound, setExplain, bankTotal } from '../../common/store';
+import { loadCfg, getCfg, setPerRound, bankTotal } from '../../common/store';
 import { vibrate } from '../../common/util';
 
-/* 单页应用：不用 @system.router、不用定时器。
-   实测本项目在真机上 router.push 无法跳转，改用 view 切换（if 渲染），
-   点击、文本更新、dynamicStyle 都能正常工作。 */
+/* 单页应用：不用 @system.router（真机上跳转无效）、不用定时器。
+   四个界面靠 vHome / vQuiz / vDone / vSet 切换。
+   布局铁律：每个容器都写死高度，只有 <text> 自适应。 */
 
 var LETTERS = ['A', 'B', 'C', 'D'];
 var SP = '\u3000';
 
 var OPT_NORMAL = '#18233d';
+var OPT_HL = '#24406f';
 var OPT_RIGHT = '#17573a';
 var OPT_WRONG = '#5c1a24';
 var OPT_DIM = '#101828';
+
 var FB_OK = '#35d07f';
 var FB_BAD = '#ff6b7a';
 var FB_IDLE = '#93a5c9';
@@ -29,18 +31,18 @@ export default {
         vDone: false,
         vSet: false,
 
-        taps: 0,
         crownVal: 0,
         sel: 0,
-        tip: '题库载入中…',
+
+        tip: '',
         perRound: 10,
+        note: '',
+        note2: '',
 
         progText: '',
         barW: '0%',
-        stem: '',
         material: '',
-        explain: '',
-        hasExplain: false,
+        stem: '',
         oa: '',
         ob: '',
         oc: '',
@@ -66,9 +68,7 @@ export default {
         c20: '#15203a',
         t10: '#9fb0d4',
         t15: '#9fb0d4',
-        t20: '#9fb0d4',
-        exT: '答完显示解析：开',
-        note: ''
+        t20: '#9fb0d4'
     },
 
     onInit: function () {
@@ -81,11 +81,15 @@ export default {
         this._ans = -1;
         this._picked = -1;
 
+        this.tip = '题库载入中…';
         this.note = '题库共 ' + bankTotal() + ' 题 · 离线可用';
+        this.note2 = '按课标整理 · 已剔除读图题';
+
         this.refreshCfg();
         this.preload();
     },
 
+    /* ---------- 表冠 ---------- */
     onShow: function () {
         this.focusCrown(true);
     },
@@ -102,23 +106,17 @@ export default {
         } catch (e) {}
     },
 
-    /* ---------- 表冠旋转 ---------- */
     onCrown: function (evt) {
         var v = Number(evt && evt.value) || 0;
         var d = v - this._crownLast;
         this._crownLast = v;
         if (!d) { return; }
-        this.taps = this.taps + 1;
-        this.moveSel(d > 0 ? 1 : -1);
-    },
-
-    moveSel: function (dir) {
         if (!this.vQuiz || this.answeredNow) { return; }
-        this.sel = (this.sel + dir + 4) % 4;
+        this.sel = (this.sel + (d > 0 ? 1 : -1) + 4) % 4;
         this.paintOpts();
     },
 
-    /* 选项底色：答完 → 对/错/置灰；未答 → 表冠高亮 */
+    /* 选项底色：答完 → 对/错/置灰；未答 → 旋钮高亮 */
     paintOpts: function () {
         var me = this;
         function bg(i) {
@@ -127,7 +125,7 @@ export default {
                 if (i === me._picked) { return OPT_WRONG; }
                 return OPT_DIM;
             }
-            return (i === me.sel) ? '#24406f' : OPT_NORMAL;
+            return (i === me.sel) ? OPT_HL : OPT_NORMAL;
         }
         this.bg1 = bg(0);
         this.bg2 = bg(1);
@@ -139,8 +137,6 @@ export default {
     refreshCfg: function () {
         var cfg = getCfg();
         this.perRound = cfg.perRound;
-        this.exT = '答完显示解析：' + (cfg.explain === 1 ? '开' : '关');
-
         this.c10 = (cfg.perRound === 10) ? SEL_BG : IDLE_BG;
         this.c15 = (cfg.perRound === 15) ? SEL_BG : IDLE_BG;
         this.c20 = (cfg.perRound === 20) ? SEL_BG : IDLE_BG;
@@ -168,14 +164,11 @@ export default {
 
     /* ---------- 首页 ---------- */
     tapStart: function () {
-        this.taps = this.taps + 1;
         vibrate('soft');
-
         if (this.qs && this.qs.length) {
             this.beginRound();
             return;
         }
-
         var self = this;
         this.tip = '正在准备题目…';
         drawQuestions(function (err, qs) {
@@ -190,7 +183,6 @@ export default {
     },
 
     tapSet: function () {
-        this.taps = this.taps + 1;
         vibrate('soft');
         this.refreshCfg();
         this.vHome = false;
@@ -199,7 +191,7 @@ export default {
         this.vSet = true;
     },
 
-    /* ---------- 一轮开始 ---------- */
+    /* ---------- 一轮 ---------- */
     beginRound: function () {
         this.idx = 0;
         this.correct = 0;
@@ -217,14 +209,10 @@ export default {
 
         this.answeredNow = false;
         this._crownLast = 0;
-        this._ans = -1;
-        this._picked = -1;
         this.answered = false;
         this.notAnswered = true;
         this.fbText = '';
         this.fbColor = FB_IDLE;
-        this.explain = '';
-        this.hasExplain = false;
 
         this.material = q.material || '';
         this.stem = q.stem;
@@ -251,8 +239,6 @@ export default {
 
     answer: function (picked) {
         if (!this.vQuiz || this.answeredNow) { return; }
-        this.taps = this.taps + 1;
-
         var q = this.qs[this.idx];
         if (!q) { return; }
 
@@ -264,7 +250,6 @@ export default {
         this.notAnswered = false;
         this.barW = Math.round((this.idx + 1) / this.qs.length * 100) + '%';
 
-        this._ans = ans;
         this._picked = ok ? -1 : picked;
         this.paintOpts();
 
@@ -279,15 +264,9 @@ export default {
             vibrate('normal');
             this.wrongs.push({ kp: q.knowledge || '' });
         }
-
-        if (getCfg().explain === 1 && q.explain) {
-            this.explain = q.explain;
-            this.hasExplain = true;
-        }
     },
 
     tapNext: function () {
-        this.taps = this.taps + 1;
         if (!this.answeredNow) { return; }
         this.idx = this.idx + 1;
         if (this.idx >= this.qs.length) { this.finishRound(); return; }
@@ -295,7 +274,6 @@ export default {
     },
 
     tapQuit: function () {
-        this.taps = this.taps + 1;
         vibrate('soft');
         this.qs = null;
         this.vQuiz = false;
@@ -310,7 +288,6 @@ export default {
 
         this.acc = acc;
         this.accW = acc + '%';
-        this.correct = this.correct;
         this.total = total;
 
         if (acc >= 90) { this.grade = '非常稳'; }
@@ -325,7 +302,7 @@ export default {
             if (!k || seen[k]) { continue; }
             seen[k] = 1;
             kps.push(k);
-            if (kps.length >= 4) { break; }
+            if (kps.length >= 3) { break; }
         }
         this.kpText = kps.length ? ('错题考点：' + kps.join('、')) : '';
 
@@ -335,7 +312,6 @@ export default {
     },
 
     tapAgain: function () {
-        this.taps = this.taps + 1;
         vibrate('soft');
         var self = this;
         this.vDone = false;
@@ -351,7 +327,6 @@ export default {
     },
 
     tapHome: function () {
-        this.taps = this.taps + 1;
         this.vDone = false;
         this.vSet = false;
         this.vQuiz = false;
@@ -361,14 +336,7 @@ export default {
     },
 
     /* ---------- 设置 ---------- */
-    tapN10: function () { this.taps = this.taps + 1; setPerRound(10); vibrate('soft'); this.refreshCfg(); },
-    tapN15: function () { this.taps = this.taps + 1; setPerRound(15); vibrate('soft'); this.refreshCfg(); },
-    tapN20: function () { this.taps = this.taps + 1; setPerRound(20); vibrate('soft'); this.refreshCfg(); },
-
-    tapEx: function () {
-        this.taps = this.taps + 1;
-        setExplain(getCfg().explain === 1 ? 0 : 1);
-        vibrate('soft');
-        this.refreshCfg();
-    }
+    tapN10: function () { setPerRound(10); vibrate('soft'); this.refreshCfg(); },
+    tapN15: function () { setPerRound(15); vibrate('soft'); this.refreshCfg(); },
+    tapN20: function () { setPerRound(20); vibrate('soft'); this.refreshCfg(); }
 };

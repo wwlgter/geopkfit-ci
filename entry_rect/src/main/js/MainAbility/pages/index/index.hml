@@ -18,13 +18,12 @@
       </div>
 
       <text class="tip">{{tip}}</text>
-      <text class="dbg">点击计数 {{taps}}</text>
     </div>
   </div>
 
   <!-- ============ 答题 ============ -->
   <div class="view" if="{{vQuiz}}">
-    <div class="top">
+    <div class="topRow">
       <text class="prog">{{progText}}</text>
       <div class="quit" onclick="tapQuit">
         <text class="quitT">退出</text>
@@ -35,34 +34,32 @@
       <div class="pfill" style="width: {{barW}}"></div>
     </div>
 
-    <list class="main" ref="mainList">
-      <list-item class="item">
-        <text class="material" if="{{material}}">{{material}}</text>
-        <text class="stem">{{stem}}</text>
+    <div class="qArea">
+      <text class="material">{{material}}</text>
+      <text class="stem">{{stem}}</text>
+    </div>
 
-        <div class="opt" style="background-color: {{bg1}}" onclick="tapA">
-          <text class="optT">{{oa}}</text>
-        </div>
-        <div class="opt" style="background-color: {{bg2}}" onclick="tapB">
-          <text class="optT">{{ob}}</text>
-        </div>
-        <div class="opt" style="background-color: {{bg3}}" onclick="tapC">
-          <text class="optT">{{oc}}</text>
-        </div>
-        <div class="opt" style="background-color: {{bg4}}" onclick="tapD">
-          <text class="optT">{{od}}</text>
-        </div>
-
-        <text class="explain" if="{{hasExplain}}">{{explain}}</text>
-      </list-item>
-    </list>
+    <div class="optArea">
+      <div class="opt" style="background-color: {{bg1}}" onclick="tapA">
+        <text class="optT">{{oa}}</text>
+      </div>
+      <div class="opt" style="background-color: {{bg2}}" onclick="tapB">
+        <text class="optT">{{ob}}</text>
+      </div>
+      <div class="opt" style="background-color: {{bg3}}" onclick="tapC">
+        <text class="optT">{{oc}}</text>
+      </div>
+      <div class="opt" style="background-color: {{bg4}}" onclick="tapD">
+        <text class="optT">{{od}}</text>
+      </div>
+    </div>
 
     <div class="ft">
       <text class="fb" if="{{answered}}" style="color: {{fbColor}}">{{fbText}}</text>
       <div class="next" if="{{answered}}" onclick="tapNext">
         <text class="nextT">下一题</text>
       </div>
-      <text class="hint" if="{{notAnswered}}">选择正确答案</text>
+      <text class="hint" if="{{notAnswered}}">旋转旋钮或点选项作答</text>
     </div>
   </div>
 
@@ -112,13 +109,8 @@
         </div>
       </div>
 
-      <text class="lb">解析</text>
-
-      <div class="toggle" onclick="tapEx">
-        <text class="toggleT">{{exT}}</text>
-      </div>
-
       <text class="note">{{note}}</text>
+      <text class="note2">{{note2}}</text>
 
       <div class="btn2" onclick="tapHome">
         <text class="btn2T">返回</text>
@@ -126,6 +118,7 @@
     </div>
   </div>
 
-  <slider class="crown" ref="crown" min="-9999" max="9999" value="{{crownVal}}" onchange="onCrown"></slider>
+  <slider class="crown" ref="crown" min="-9999" max="9999" value="{{crownVal}}" onchange="onCrown"
+          style="background-color: #070c17"></slider>
 
 </div>
