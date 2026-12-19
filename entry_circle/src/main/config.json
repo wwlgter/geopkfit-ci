@@ -3,8 +3,8 @@
     "bundleName": "com.geopk.watch",
     "vendor": "geopk",
     "version": {
-      "code": 1000200,
-      "name": "1.2.0"
+      "code": 1000201,
+      "name": "1.2.1"
     }
   },
   "deviceConfig": {},
