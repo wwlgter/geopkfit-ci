@@ -1,5 +1,5 @@
 import { drawQuestions } from '../../common/bank';
-import { loadCfg, getCfg, setPerRound, bankTotal } from '../../common/store';
+import { loadCfg, getCfg, setPerRound, setDifficulty, bankTotal } from '../../common/store';
 import { vibrate } from '../../common/util';
 
 /* 单页应用：不用 @system.router（真机上跳转无效）、不用定时器。
@@ -39,9 +39,10 @@ export default {
         sel: 0,
 
         tip: '',
-        subTitle: '离线题库 · 随机出题',
+        subTitle: '离线题库 · 高考 2000 题',
         perRound: 10,
         bankText: '',
+        modeHint: '',
 
         progText: '',
         tag: '自然',
@@ -82,11 +83,16 @@ export default {
         c20: '#15203a',
         t10: '#9fb0d4',
         t15: '#9fb0d4',
-        t20: '#9fb0d4'
+        t20: '#9fb0d4',
+        cZk: '#15203a',
+        cGk: '#15203a',
+        tZk: '#9fb0d4',
+        tGk: '#9fb0d4'
     },
 
     onInit: function () {
         this.qs = null;
+        this.qsMode = '';
         this.idx = 0;
         this.correct = 0;
         this.wrongs = [];
@@ -172,6 +178,18 @@ export default {
         this.t10 = (cfg.perRound === 10) ? SEL_T : IDLE_T;
         this.t15 = (cfg.perRound === 15) ? SEL_T : IDLE_T;
         this.t20 = (cfg.perRound === 20) ? SEL_T : IDLE_T;
+
+        var mode = (cfg.difficulty === 'zk') ? 'zk' : 'gk';
+        var modeName = (mode === 'zk') ? '中考' : '高考';
+        this.cZk = (mode === 'zk') ? SEL_BG : IDLE_BG;
+        this.cGk = (mode === 'gk') ? SEL_BG : IDLE_BG;
+        this.tZk = (mode === 'zk') ? SEL_T : IDLE_T;
+        this.tGk = (mode === 'gk') ? SEL_T : IDLE_T;
+        this.subTitle = '离线题库 · ' + modeName + ' ' + bankTotal(mode) + ' 题';
+        this.bankText = '题库共 ' + bankTotal(mode) + ' 题 · 全部离线';
+        this.modeHint = (mode === 'zk')
+            ? '初中地理 · 自然 / 人文 各一半'
+            : '高中地理 · 自然 / 人文 各一半';
     },
 
     /* ---------- 预取一局 ---------- */
@@ -182,9 +200,11 @@ export default {
             drawQuestions(function (err, qs) {
                 if (!err && qs && qs.length) {
                     self.qs = qs;
+                    self.qsMode = getCfg().difficulty;
                     self.tip = '题库 ' + bankTotal() + ' 题 · 随机出题';
                 } else {
                     self.qs = null;
+                    self.qsMode = '';
                     self.tip = '题库读取失败，点开始重试';
                 }
             });
@@ -195,13 +215,14 @@ export default {
     tapStart: function () {
         vibrate('soft');
 
-        /* 预取的题数必须等于当前设置的题数，否则重新抽（改过设置后旧的一批要作废） */
-        var need = getCfg().perRound;
-        if (this.qs && this.qs.length && this.qs.length === need) {
+        /* 预取的题数/难度必须等于当前设置，否则重新抽（改过设置后旧的一批要作废） */
+        var cfg = getCfg();
+        if (this.qs && this.qs.length && this.qs.length === cfg.perRound && this.qsMode === cfg.difficulty) {
             this.beginRound();
             return;
         }
         this.qs = null;
+        this.qsMode = '';
         var self = this;
         this.tip = '正在准备题目…';
         drawQuestions(function (err, qs) {
@@ -211,6 +232,7 @@ export default {
                 return;
             }
             self.qs = qs;
+            self.qsMode = getCfg().difficulty;
             self.beginRound();
         });
     },
@@ -358,6 +380,7 @@ export default {
                 return;
             }
             self.qs = qs;
+            self.qsMode = getCfg().difficulty;
             self.beginRound();
         });
     },
@@ -423,10 +446,24 @@ export default {
         this.refreshCfg();
         /* 旧的那批题按老题数抽的，直接作废，回首页会按新题数重抽 */
         this.qs = null;
+        this.qsMode = '';
         this.tip = '已设为每局 ' + n + ' 题';
     },
 
     tapN10: function () { this.setN(10); },
     tapN15: function () { this.setN(15); },
-    tapN20: function () { this.setN(20); }
+    tapN20: function () { this.setN(20); },
+
+    /* 切换考试类型：默认高考；只影响下一局，已预取的一批作废 */
+    switchDifficulty: function (mode) {
+        setDifficulty(mode);
+        vibrate('soft');
+        this.refreshCfg();
+        this.qs = null;
+        this.qsMode = '';
+        this.tip = (mode === 'zk') ? '已切换为中考 · 1500 题' : '已切换为高考 · 2000 题';
+    },
+
+    tapZk: function () { this.switchDifficulty('zk'); },
+    tapGk: function () { this.switchDifficulty('gk'); }
 };

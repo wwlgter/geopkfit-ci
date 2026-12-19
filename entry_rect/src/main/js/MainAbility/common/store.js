@@ -5,13 +5,17 @@
  */
 import storage from '@system.storage';
 
-var cfg = { perRound: 10, explain: 1 };
+var cfg = { perRound: 10, explain: 1, difficulty: 'gk' };
 var loaded = false;
 
 function toInt(v, d) {
     var n = parseInt(v, 10);
     if (isNaN(n)) { return d; }
     return n;
+}
+
+function normMode(v) {
+    return (v === 'zk') ? 'zk' : 'gk';
 }
 
 /** 只在启动时读一次；重复调用不会重复读 */
@@ -22,7 +26,7 @@ export function loadCfg(done) {
     }
     loaded = true;
 
-    var pend = 2;
+    var pend = 3;
     function fin() {
         pend--;
         if (pend <= 0 && done) { done(); }
@@ -43,6 +47,14 @@ export function loadCfg(done) {
             fail: function () { fin(); }
         });
     } catch (e2) { fin(); }
+
+    try {
+        storage.get({
+            key: 'difficulty',
+            success: function (d) { cfg.difficulty = normMode(d && d.data); fin(); },
+            fail: function () { fin(); }
+        });
+    } catch (e3) { fin(); }
 }
 
 export function getCfg() {
@@ -59,6 +71,15 @@ export function setExplain(v) {
     try { storage.set({ key: 'explain', value: '' + v }); } catch (e) {}
 }
 
-export function bankTotal() {
-    return 1500;
+export function setDifficulty(mode) {
+    cfg.difficulty = normMode(mode);
+    try { storage.set({ key: 'difficulty', value: cfg.difficulty }); } catch (e) {}
+}
+
+export function getDifficulty() {
+    return cfg.difficulty;
+}
+
+export function bankTotal(mode) {
+    return normMode(mode || cfg.difficulty) === 'zk' ? 1500 : 2000;
 }

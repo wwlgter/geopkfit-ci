@@ -18,7 +18,7 @@ jobs:
         uses: ErBWs/setup-ohos@v2
         with:
           version: 6.1.1.280
-          cache: true
+          cache: false
 
       - name: Ensure toolchain on PATH
         run: |
@@ -53,7 +53,7 @@ jobs:
             for app in split/*.app; do
               base=$(basename "$app" .app)
               echo "Signing $base"
-              FORCE_P7B_BUNDLE=1 node /tmp/sign/sign-app-to-hap.js "$app" certs/app.p7b "dist/${base}.hap"
+              node /tmp/sign/sign-app-to-hap.js "$app" certs/app.p7b "dist/${base}.hap"
             done
           else
             echo "certs/app.p7b 不存在 → 交付未签名 .app（手表无法安装）"

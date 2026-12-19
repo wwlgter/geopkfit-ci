@@ -8,7 +8,7 @@
 import { readRaw, readAll } from './file';
 import { getCfg } from './store';
 
-var manifest = null;
+var manifests = {};
 
 /** 读文件并解析 JSON；分块拼接失败时改用整读重试（4KB 切块可能切断中文） */
 function readJson(path, cb) {
@@ -64,11 +64,11 @@ function normalize(q) {
         if (order[i] === ans) { newAns = i; }
     }
     return {
-        stem: clip(q.s, 70),
+        stem: clip(q.s, 66),
         options: newOpts,
         answer: newAns,
-        material: clip(q.m || '', 44),
-        explain: clip(q.e || '', 130),
+        material: clip(q.m || '', 40),
+        explain: clip(q.e || '', 120),
         knowledge: clip(q.k || '', 8),
         tag: (q.g === '人文') ? '人文' : '自然'
     };
@@ -98,11 +98,11 @@ function pickBalanced(pool, need) {
     return shuffle(out);
 }
 
-function loadManifest(cb) {
-    if (manifest) { cb(null, manifest); return; }
-    readJson('shards/manifest.json', function (err, m) {
+function loadManifest(mode, cb) {
+    if (manifests[mode]) { cb(null, manifests[mode]); return; }
+    readJson('shards/' + mode + '/manifest.json', function (err, m) {
         if (!err && m && m.files && m.files.length) {
-            manifest = m;
+            manifests[mode] = m;
             cb(null, m);
         } else {
             cb(err || -1, null);
@@ -115,10 +115,11 @@ function loadManifest(cb) {
  * @param {function} cb cb(errCode, questions[])
  */
 export function drawQuestions(cb) {
+    var mode = (getCfg().difficulty === 'zk') ? 'zk' : 'gk';
     var need = getCfg().perRound || 10;
     if (need > 30) { need = 30; }
 
-    loadManifest(function (err, m) {
+    loadManifest(mode, function (err, m) {
         if (err || !m) { cb(-1, null); return; }
 
         var files = m.files;
@@ -147,7 +148,7 @@ export function drawQuestions(cb) {
             guard++;
             var f = files[(start + i) % files.length].f;
             i++;
-            readJson('shards/' + f, function (e, arr) {
+            readJson('shards/' + mode + '/' + f, function (e, arr) {
                 if (!e && arr && arr.length) {
                     for (var k = 0; k < arr.length; k++) { pool.push(arr[k]); }
                 }

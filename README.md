@@ -9,8 +9,9 @@
 面向 **HUAWEI WATCH FIT 3 / FIT 4**（方表）与 **WATCH GT 系列**（圆表），
 采用官方 **Lite Wearable（轻量级智能穿戴应用）** 技术栈。
 
-- 安装包 **640 KB**
-- 题库 **1500 题**（自然地理 750 + 人文地理 750，全部纯文字、无读图题，每题带解析）
+- 安装包 **约 1 MB**（更新后以实际大小为准）
+- 题库 **3500 题**：**中考 1500 题**（自然 750 + 人文 750，初中课标）+ **高考 2000 题**（自然 1000 + 人文 1000，高中课标），全部纯文字、无读图题，每题带解析
+- 设置页可切换 **中考 / 高考**（默认高考，选择持久化）
 - 5 个界面（首页/答题/结算/错题回顾/设置）在同一个页面里切换，无页面跳转、无定时器
 
 ---
@@ -35,12 +36,12 @@
 
 | 界面 | 内容 |
 |---|---|
-| 首页 | 标题 + 「开始刷题」+ 「设置」 |
+| 首页 | 标题 + 当前难度/题量 + 「开始刷题」+ 「设置」 |
 | 答题 | 第 N/M 题、进度条、材料/题干、A~D 四选项、答对答错即时变色 + 震动 |
 | 解析 | 选完立刻出判据（为什么对、关键知识点），不用等结算 |
 | 结算 | 正确率大字 + 进度条 + 及格评价 + 错题数 + 「错题回顾」/「再来一局」 |
 | 错题回顾 | 逐题回看：题干、你选的、正确答案、解析 |
-| 设置 | 每局题数 10 / 15 / 20（持久化）+ 题库信息 + 作者 |
+| 设置 | 考试类型 中考 / 高考（默认高考，持久化）+ 每局题数 10 / 15 / 20（持久化）+ 题库信息 + 作者 |
 
 操作方式：
 
@@ -78,7 +79,9 @@ entry_rect/src/main/
   ├ js/MainAbility/
   │   ├ pages/index/          唯一的页面：hml + css + js
   │   └ common/               bank(题库) / file(文件读取) / store(设置) / util
-  └ resources/rawfile/shards/ 题库分片（19 个，各约 10KB）+ manifest.json
+  └ resources/rawfile/shards/
+      ├ zk/                   中考题库分片（50 片，1500 题）+ manifest.json
+      └ gk/                   高考题库分片（67 片，2000 题）+ manifest.json
 entry_circle/                 与 entry_rect 同构
 certs/                        AGC 调试 Profile（app.p7b）
 tools/sign/                   签名脚本
@@ -97,7 +100,7 @@ ohpm install --all
 hvigorw assembleApp --mode project -p product=default -p buildMode=debug
 python3 scripts/clean_config_in_app.py build/outputs/default/*.app
 python3 tools/split_app.py build/outputs/default/*.app split
-FORCE_P7B_BUNDLE=1 node tools/sign/sign-app-to-hap.js split/<m>.app certs/app.p7b dist/<m>.hap
+node tools/sign/sign-app-to-hap.js split/<m>.app certs/app.p7b dist/<m>.hap
 ```
 
 产物：`geopkfit_rect.hap`、`geopkfit_circle.hap`。
@@ -159,10 +162,12 @@ HAP Store 页面写明「欢迎开发者投稿分享」，由他们负责按设�
 
 ## 题库
 
-- 按高考考纲与命题方式编写，去重后入库 **1500 题**（自然 750 / 人文 750），切成 50 个分片按需读取
-- 剔除全部依赖图片的题（有图和无图混排会让题面读不通）
-- 每 40 题一个分片，一局最多读 1 个分片（约 10KB），启动即可出题
-- 题目依据高考考纲与真题命题方式编写，**不是历年真题原文**；题面风格与考点分布对齐高考
+- **中考 1500 题**（自然 750 / 人文 750）：按《义务教育地理课程标准（2022 年版）》编写，基础题为主
+- **高考 2000 题**（自然 1000 / 人文 1000）：按普通高中地理课程标准编写，强调原理、过程、成因与材料分析；现有 1500 题已按高考难度深度改写，另新增 500 题
+- 两套题都去重，纯文字、无读图题，题干/选项/解析都有长度上限，适合手表小屏
+- 选项长度极差 ≤ 2 字，正确项不会总是唯一最长或唯一最短；干扰项按常见错因设计
+- 每个分片 30 题（自然 15 + 人文 15），一局最多读 1 个分片（约 10KB），启动即可出题
+- 题目为原创/依据课标命题方式编写，**不是历年真题原文**；答案位置在源文件中均衡，App 运行时还会随机重排
 
 ---
 
