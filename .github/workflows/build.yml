@@ -10,6 +10,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Validate project (module sync + resources)
+        run: |
+          python3 tools/check_sync.py .
+          python3 tools/verify_project.py .
+
       - name: Install system deps
         run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev
 
@@ -42,6 +47,14 @@ jobs:
 
       - name: Split dual-module app into single-HAP apps
         run: python3 tools/split_app.py build/outputs/default/*.app split
+
+      - name: Fix pack.info in split apps (single module)
+        run: |
+          for shape in rect circle; do
+            python3 tools/fix_pack_info.py "split/geopkfit_${shape}.app" "split/geopkfit_${shape}.app.tmp" "entry_${shape}"
+            mv "split/geopkfit_${shape}.app.tmp" "split/geopkfit_${shape}.app"
+          done
+          ls -la split/
 
       - name: Sign (needs certs/app.p7b)
         run: |

@@ -67,7 +67,7 @@
       <div class="next" if="{{answered}}" onclick="tapNext">
         <text class="nextT">{{nextLabel}}</text>
       </div>
-      <text class="hint" if="{{notAnswered}}">点选项作答 · 表冠可选中</text>
+      <text class="hint" if="{{notAnswered}}">表冠移高亮 · 点选项作答</text>
     </div>
   </div>
 

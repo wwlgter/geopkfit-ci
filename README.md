@@ -13,6 +13,7 @@
 - 题库 **3500 题**：**中考 1500 题**（自然 745 + 人文 755，初中课标）+ **高考 2000 题**（自然 1038 + 人文 962，高中课标），全部纯文字、无读图题，每题带解析
 - 设置页可切换 **中考 / 高考**（默认高考，选择持久化）
 - 5 个界面（首页/答题/结算/错题回顾/设置）在同一个页面里切换，无页面跳转、无定时器
+- 方表 / 圆表分别布局：圆表按 454×454 与 466×466 的圆心安全区单独适配
 
 ---
 
@@ -22,7 +23,7 @@
 |---|---|---|
 | **未签名包 · 方形表** | ✅ 任何人（自己签一次名就能装，推荐） | [geopkfit_rect_unsigned.app](https://github.com/wwlgter/geopkfit-ci/blob/main/dist-unsigned/geopkfit_rect_unsigned.app) |
 | **未签名包 · 圆形表** | ✅ 任何人 | [geopkfit_circle_unsigned.app](https://github.com/wwlgter/geopkfit-ci/blob/main/dist-unsigned/geopkfit_circle_unsigned.app) |
-| 已签名 `.hap` | ❌ 只有作者的这块表（签名绑定了设备 UDID） | [Releases](https://github.com/wwlgter/geopkfit-ci/releases/tag/v1.2.1) |
+| 已签名 `.hap` | ❌ 只有作者的这块表（签名绑定了设备 UDID） | [Releases](https://github.com/wwlgter/geopkfit-ci/releases/tag/v1.2.2) |
 
 完整步骤（手机 5 分钟，含常见报错排查）见 **[安装指南.md](安装指南.md)**：
 装「应用调测助手」+「小白调试助手」→ 读手表 UDID → 签一次名 → 装进表里。
@@ -66,7 +67,8 @@ FIT 3 不支持普通侧载，只接受**签名与设备都匹配**的包；普�
 | `entry_rect` | FIT 3 / FIT 4 / FIT 2 / Air | `rect` |
 | `entry_circle` | GT 2 ~ GT 6 | `circle` |
 
-两个 Module 的 `bundleName` 相同（`com.geopk.watch`），业务代码完全一致，只有下发配置不同。
+两个 Module 的 `bundleName` 相同（`com.geopk.watch`），JS/HML 业务代码完全一致；
+只有下发配置和圆表专用布局 CSS（`entry_circle/.../index.css`）不同。
 
 ---
 
@@ -166,7 +168,8 @@ HAP Store 页面写明「欢迎开发者投稿分享」，由他们负责按设�
 - **高考 2000 题**（自然 1038 / 人文 962）：现有 1500 题保留并补充情境材料、修正选项长度，另新增 500 道高考题；强调原理、过程、成因与材料分析
 - 两套题都去重，纯文字、无读图题，题干/选项/解析都有长度上限，适合手表小屏
 - 选项长度极差 ≤ 2 字，正确项不会总是唯一最长或唯一最短；干扰项按常见错因设计
-- 每个分片 30 题（自然 15 + 人文 15），一局最多读 1 个分片（约 10KB），启动即可出题
+- 每个分片 20–30 题（多数为 30 题，自然 / 人文各约一半；末尾少数分片未完全均衡）；
+  一局最多读 1 个分片（约 15–24KB），启动即可出题
 - 题目为原创/依据课标命题方式编写，**不是历年真题原文**；答案位置在源文件中均衡，App 运行时还会随机重排
 
 ---

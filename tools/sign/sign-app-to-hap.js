@@ -42,6 +42,18 @@ async function signHap(appBuffer, p7bBuffer) {
   config.app.version.code = 0;
   hapLoad.file("config.json", JSON.stringify(config));
 
+  // pack.info 的版本号必须与 config.json 保持一致，否则 installer 会判
+  // 「40.配置文件格式错误」。config 已在上面置 0，这里同步 pack.info。
+  const packInfoEntry = hapLoad.file("pack.info");
+  if (packInfoEntry) {
+    const packInfoText = await packInfoEntry.async("text");
+    const packInfo = JSON.parse(packInfoText.replace(/^\uFEFF/, ""));
+    if (packInfo.summary && packInfo.summary.app && packInfo.summary.app.version) {
+      packInfo.summary.app.version.code = 0;
+      hapLoad.file("pack.info", JSON.stringify(packInfo));
+    }
+  }
+
   // 转换 & 签名
   const unsignedBin = await hapToBin(hapLoad, config.app.bundleName || bundleName);
   const signedBin = await signBin({

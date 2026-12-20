@@ -56,8 +56,8 @@ def sha(path):
 
 
 # ---------------------------------------------------------------- 1. 源码
-js_rect = rel_files(os.path.join(RECT, 'src/main/js/default'))
-js_circle = rel_files(os.path.join(CIRCLE, 'src/main/js/default'))
+js_rect = rel_files(os.path.join(RECT, 'src/main/js/MainAbility'))
+js_circle = rel_files(os.path.join(CIRCLE, 'src/main/js/MainAbility'))
 
 only_rect = sorted(set(js_rect) - set(js_circle))
 only_circle = sorted(set(js_circle) - set(js_rect))

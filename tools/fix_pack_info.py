@@ -7,7 +7,8 @@
 装表报「40.配置文件格式错误」。
 
 本脚本把 pack.info 收敛为只声明自己那一个 Module，并让 version.code 与
-config.json 保持一致（签名脚本会把 config 的 code 置 0）。
+config.json 保持一致；签名脚本会在签名时把 config.json 与 pack.info 的
+version.code 一起置 0。
 
 用法: python3 tools/fix_pack_info.py <in.app> <out.app> <moduleName>
 """
@@ -27,9 +28,9 @@ def fix(hap_bytes, module_name):
         if i.filename == "config.json":
             cfg = json.loads(zin.read(i.filename).decode("utf-8").lstrip("\ufeff"))
             break
-    # 签名脚本会把 config 的 version.code 强制置 0，pack.info 必须跟它一致，
-    # 否则两份版本号对不上，installer 判「配置文件格式错误」。
-    code = 0
+    # 与当前 config.json 的 version.code 保持一致（签名脚本会在签名时再把
+    # config.json 与 pack.info 一起置 0），避免未签名包两份版本号对不上。
+    code = (cfg or {}).get("app", {}).get("version", {}).get("code", 0)
     bundle = cfg["app"]["bundleName"] if cfg else None
 
     out = io.BytesIO()

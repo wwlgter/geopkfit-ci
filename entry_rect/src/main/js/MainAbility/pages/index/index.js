@@ -367,6 +367,11 @@ export default {
         this.vQuiz = false;
         this.vDone = true;
         this.vRev = false;
+
+        /* 这一局已经结束：清掉题池，回首页后「开始刷题」必须重新抽题，
+           不能把刚答完的同一套题再答一遍。错题回顾用的是 wrongs 里的快照。 */
+        this.qs = null;
+        this.qsMode = '';
     },
 
     tapAgain: function () {
@@ -387,13 +392,14 @@ export default {
 
     tapHome: function () {
         var wasSet = this.vSet;
+        var wasResult = this.vDone;
         this.vDone = false;
         this.vSet = false;
         this.vQuiz = false;
         this.vRev = false;
         this.vHome = true;
         this.refreshCfg();
-        if (wasSet || !this.qs) {
+        if (wasSet || wasResult || !this.qs) {
             this.tip = '题库载入中…';
             this.preload();
         }
