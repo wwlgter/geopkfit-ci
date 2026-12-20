@@ -23,7 +23,7 @@
 |---|---|---|
 | **未签名包 · 方形表** | ✅ 任何人（自己签一次名就能装，推荐） | [geopkfit_rect_unsigned.app](https://github.com/wwlgter/geopkfit-ci/blob/main/dist-unsigned/geopkfit_rect_unsigned.app) |
 | **未签名包 · 圆形表** | ✅ 任何人 | [geopkfit_circle_unsigned.app](https://github.com/wwlgter/geopkfit-ci/blob/main/dist-unsigned/geopkfit_circle_unsigned.app) |
-| 已签名 `.hap` | ❌ 只有作者的这块表（签名绑定了设备 UDID） | [Releases](https://github.com/wwlgter/geopkfit-ci/releases/tag/v1.2.2) |
+| 已签名 `.hap` | ❌ 只有作者的这块表（签名绑定了设备 UDID） | 仓库 `dist-unsigned/`（未签名包）或仓库 Releases |
 
 完整步骤（手机 5 分钟，含常见报错排查）见 **[安装指南.md](安装指南.md)**：
 装「应用调测助手」+「小白调试助手」→ 读手表 UDID → 签一次名 → 装进表里。
