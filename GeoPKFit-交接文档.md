@@ -19,7 +19,7 @@
 | 源码仓库 | ✅ https://github.com/wwlgter/geopkfit-ci （公开） |
 | CI 构建链 | ✅ 已跑通，2 次成功构建 |
 | 签名证书 | ✅ AGC 调试证书已配好（repo 内 `certs/app.p7b`） |
-| 安装包 | ✅ `/sdcard/haps/geopkfit_rect.hap` 16.9MB（方表）<br>✅ `/sdcard/haps/geopkfit_circle.hap` 16.9MB（圆表） |
+| 安装包 | ✅ `/sdcard/haps/geopkfit.hap`（v1.3.1 起为单包，圆方通用；未签名原始包 `dist-unsigned/geopkfit_unsigned.app` 540,016 B） |
 | **真机安装** | ⏳ **未验证** ← 下一步就这一步 |
 | 界面裁切 | ⏳ 未知，需实机确认 |
 
@@ -101,11 +101,11 @@ bundleName                = com.geopk.watch  // 占位，上架前须换自有�
 
 ## 七、下一步待办
 
-1. **装表验证**：调测助手 → 应用管理 → `/sdcard/haps/geopkfit_rect.hap`
+1. **装表验证**：调测助手 → 应用管理 → `/sdcard/haps/geopkfit.hap`
    - 需要先连表：调测助手「Lite Wearable」→ 连接设备 → 运动健康配对 FIT3
    - 安装期间别关运动健康后台
 2. 按实机反馈处理：
-   - 被裁切 → 调 CSS（FIT3 物理 408×480，**适配分辨率 336×396**，当前 CSS 按物理像素写，有裁切风险）
+   - 被裁切 → 调 CSS（CSS 已全部改为百分比，覆盖 280×456 / 336×480 / 408×480 / 410×502 / 390×390 / 396×396 / 454×454 / 466×466 共 8 种分辨率；几何校验已过，真机再确认一次）
    - 配图糊 → 现在 145×86 放大到约 189×112 显示；可考虑更优压缩方案
 3. 上架前：`bundleName` 换成自有域名反写
 

@@ -1,6 +1,9 @@
 # GeoPKFit-CI 构建说明
 
-这是按 `lantianhcgp/lite-watch-starter` 真机验证规范改造过的版本，**已在本地用 HarmonyOS CLI 6.1.1.280 编译成功**（`BUILD SUCCESSFUL`），产出方表 + 圆表两个 HAP。
+这是按 `lantianhcgp/lite-watch-starter` 真机验证规范改造过的版本，**已在本地用 HarmonyOS CLI 6.1.1.280 编译成功**（`BUILD SUCCESSFUL`）。
+
+自 v1.3.1 起改为**单 Module（`entry`）单包**：一个 `.app` 同时适配圆屏和方屏，
+`distroFilter.screenShape` 同时含 `rect` 和 `circle`，`screenWindow` 覆盖 8 种 Lite Wearable 分辨率。
 
 ## 和原 `GeoPKFit/` 的区别
 
@@ -21,12 +24,15 @@
 
 ## 已验证的编译产物
 
-- `split/geopkfit_rect.app`（方表，2.9MB）
-- `split/geopkfit_circle.app`（圆表，2.9MB）
+- `fixed/geopkfit_unsigned.app`（单包，圆方通用，540,016 B）
 
-两者解包后的 `config.json` 均为已装成功包形态：
+解包后的 `config.json` 为已装成功包形态：
 `compatible=40000010`、`target=60101024`、`deviceConfig={}`，
-`distroFilter` 分别为 `rect`/`circle`。
+`distroFilter.screenShape = [rect, circle]`，`screenWindow` 为 8 种分辨率。
+
+CI 用 `tools/check_app_meta.py` 复核元数据：单 HAP、版本 1.3.1/1000301、
+`moduleName=entry`、screenShape 含 rect+circle、screenWindow 全覆盖、
+`pack.info` 只声明 `entry`、包内无签名标记。
 
 **注意：这两个是未签名 `.app`，手表装不上**（会报「配置文件格式错误」）。
 签名脚本会把 `version.code` 改成 0 并按证书包名覆写 `bundleName`。
@@ -40,14 +46,13 @@
    - 从 https://github.com/kqakqakqa/hap-sign-utils 下载 `default.csr`
    - 在 AGC 控制台创建应用 → 用该 CSR 签发调试证书 → 下载 `.p7b`
    - 改名为 `app.p7b` 放进 `certs/`，commit + push
-3. push 触发 `.github/workflows/build.yml`：装 CLI → 编译 → 清洗 config → 拆双 HAP → 分别签名
+3. push 触发 `.github/workflows/build.yml`：装 CLI → 校验 → 编译 → 清洗 config → 收敛 pack.info → 检查元数据 → 签名
 4. Actions 变绿后从 Artifacts 下载 `geopkfit-<run>`，里面有：
-   - `geopkfit_rect.hap`（方表）
-   - `geopkfit_circle.hap`（圆表）
+   - `geopkfit.hap`（已签名）
+   - `unsigned/geopkfit_unsigned.app`（未签名，圆方通用）
 5. 把 `.hap` 传到手机，用「App 应用调测助手」或「华为穿戴 App → 应用管理」装到手表
 
-> 仓库自带 `tools/split_app.py`，因为上游签名脚本只签 `.app` 里的**第一个** HAP，
-> 不拆包圆表版会丢失。
+> 单包后不需要拆包了：`.app` 里只有一个 HAP，签名脚本直接签它即可。
 
 ### 方式二：本地签名
 
@@ -56,10 +61,8 @@
 ```bash
 mkdir -p dist
 cp -r tools/sign /tmp/sign && cd /tmp/sign && npm install && cd -
-for app in split/*.app; do
-  base=$(basename "$app" .app)
-  FORCE_P7B_BUNDLE=1 node /tmp/sign/sign-app-to-hap.js "$app" certs/app.p7b "dist/${base}.hap"
-done
+FORCE_P7B_BUNDLE=1 node /tmp/sign/sign-app-to-hap.js \
+  fixed/geopkfit_unsigned.app certs/app.p7b dist/geopkfit.hap
 ```
 
 ## 已知限制
@@ -67,6 +70,6 @@ done
 - 编译成功 ≠ 真机可装：仍需一块 FIT3 和一块 GT 各实测一局
 - 部分 CSS 属性（`flex-grow`、`overflow`、`object-fit`、`border-*-width` 等）在 Lite 上有警告，
   构建不报错但视觉可能与预览图有差异，需真机截图确认
-- 适配分辨率：FIT3 物理 408×480 / 适配 336×396，圆表物理 466×466 / 适配 336×306，
-  当前 CSS 仍按物理像素设计，真机若出现裁切需按适配分辨率缩放
+- 适配分辨率：CSS 已全部改为百分比，覆盖 280×456 / 336×480 / 408×480 / 410×502 /
+  390×390 / 396×396 / 454×454 / 466×466 共 8 种（几何校验：无裁切、无溢出）
 - 签名用的 `p7b` 与手表上已装应用身份绑定；同名覆盖会清掉旧数据
