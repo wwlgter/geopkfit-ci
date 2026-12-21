@@ -2,10 +2,10 @@
 最终验证：检查工程内所有资源引用是否都能解析到实际文件，
 并检查题库分片（按 zk / gk 两套 manifest）的题数、结构、编码与版本号。
 
-适配 v1.2.x 的目录结构：
-  - 源码在 entry_*/src/main/js/MainAbility（不是旧版 js/default）
+适配 v1.3.x 单 Module 单包目录结构：
+  - 源码在 entry/src/main/js/MainAbility（不是旧版 js/default）
   - 分片在 rawfile/shards/zk|gk/，manifest.json 各自一份
-  - deviceConfig 为空（Lite 形态），不再强求 designWidth
+  - 单包同时适配圆屏/方屏，designWidth 基准 454（写在 module.js[0].window）
 """
 import json
 import os
@@ -20,7 +20,7 @@ info = []
 # 每套题库期望的题数
 MODES = (('zk', 1500), ('gk', 2000))
 
-for mod in ('entry_rect', 'entry_circle'):
+for mod in ('entry',):
     base = f'{PROJ}/{mod}/src/main'
     jsroot = f'{base}/js/MainAbility'
     media = f'{base}/resources/base/media'
@@ -181,18 +181,23 @@ for mod in ('entry_rect', 'entry_circle'):
     # 6. designWidth：本工程 deviceConfig 为空，不设置 designWidth 也合法；
     #    若以后设置，则必须与形状匹配。
     dw = None
-    try:
-        dw = cfg.get('deviceConfig', {})['default']['window']['designWidth']
-    except (KeyError, TypeError):
-        pass
-    shape = df.get('screenShape', {}).get('value', [''])[0]
-    expect_dw = 466 if shape == 'circle' else 408
+    for js in cfg.get('module', {}).get('js', []):
+        w = (js.get('window') or {}).get('designWidth')
+        if w is not None:
+            dw = w
+            break
+    if dw is None:
+        try:
+            dw = cfg.get('deviceConfig', {})['default']['window']['designWidth']
+        except (KeyError, TypeError):
+            pass
+    expect_dw = 454
     if dw is not None and dw != expect_dw:
-        errors.append(f'[{mod}] designWidth {dw} 与形状 {shape} 不匹配（应为 {expect_dw}）')
+        errors.append(f'[{mod}] designWidth {dw} 与单包基准不匹配（应为 {expect_dw}）')
     elif dw is None:
-        info.append(f'[{mod}] deviceConfig 为空（Lite 形态，未设置 designWidth）')
+        info.append(f'[{mod}] 未设置 designWidth（Lite 形态，沿用默认 px）')
     else:
-        info.append(f'[{mod}] designWidth={dw} 与形状 {shape} 匹配')
+        info.append(f'[{mod}] designWidth={dw}（单包圆方共用基准）')
 
     # 7. 版本号字段完整性
     ver = cfg.get('app', {}).get('version')
@@ -202,21 +207,21 @@ for mod in ('entry_rect', 'entry_circle'):
 # 8. 两 Module bundleName / 版本一致
 bns = set()
 vers = set()
-for mod in ('entry_rect', 'entry_circle'):
+for mod in ('entry',):
     cfg = json.load(open(f'{PROJ}/{mod}/src/main/config.json', encoding='utf-8'))
     bns.add(cfg.get('app', {}).get('bundleName'))
     v = cfg.get('app', {}).get('version') or {}
     vers.add((v.get('name'), v.get('code')))
 if len(bns) > 1:
-    errors.append(f'两个 Module 的 bundleName 不一致: {bns}')
+    errors.append(f'bundleName 不一致: {bns}')
 else:
-    info.append(f'两个 Module bundleName 一致: {bns.pop()}')
+    info.append(f'bundleName: {bns.pop()}')
 mod_ver = None
 if len(vers) > 1:
-    errors.append(f'两个 Module 的版本不一致: {vers}')
+    errors.append(f'版本不一致: {vers}')
 else:
     mod_ver = next(iter(vers))
-    info.append(f'两个 Module 版本一致: {mod_ver}')
+    info.append(f'entry Module 版本: {mod_ver}')
 
 appscope_path = f'{PROJ}/AppScope/app.json5'
 if os.path.exists(appscope_path):
@@ -233,7 +238,7 @@ if os.path.exists(appscope_path):
         warnings.append(f'AppScope/app.json5 未能解析: {e}')
 
 # 9. 体积
-for mod in ('entry_rect', 'entry_circle'):
+for mod in ('entry',):
     mp = f'{PROJ}/{mod}/src/main/resources/base/media'
     rp = f'{PROJ}/{mod}/src/main/resources/rawfile'
     if not os.path.isdir(mp) or not os.path.isdir(rp):
