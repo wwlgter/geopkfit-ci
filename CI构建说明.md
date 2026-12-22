@@ -24,7 +24,7 @@
 
 ## 已验证的编译产物
 
-- `fixed/geopkfit_unsigned.app`（单包，圆方通用，540,016 B）
+- `fixed/geopkfit_unsigned.app`（单包，圆方通用，540,821 B）
 
 解包后的 `config.json` 为已装成功包形态：
 `compatible=40000010`、`target=60101024`、`deviceConfig={}`，

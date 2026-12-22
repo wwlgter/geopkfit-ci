@@ -19,7 +19,7 @@
 | 源码仓库 | ✅ https://github.com/wwlgter/geopkfit-ci （公开） |
 | CI 构建链 | ✅ 已跑通，2 次成功构建 |
 | 签名证书 | ✅ AGC 调试证书已配好（repo 内 `certs/app.p7b`） |
-| 安装包 | ✅ `/sdcard/haps/geopkfit.hap`（v1.3.1 起为单包，圆方通用；未签名原始包 `dist-unsigned/geopkfit_unsigned.app` 540,016 B） |
+| 安装包 | ✅ `/sdcard/haps/geopkfit.hap`（v1.3.1 起为单包，圆方通用；未签名原始包 `dist-unsigned/geopkfit_unsigned.app` 540,821 B） |
 | **真机安装** | ⏳ **未验证** ← 下一步就这一步 |
 | 界面裁切 | ⏳ 未知，需实机确认 |
 
