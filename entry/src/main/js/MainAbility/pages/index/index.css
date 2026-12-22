@@ -1,3 +1,4 @@
+/* 单包：方屏为基准（铺满屏）；圆屏由 @media (round-screen:true) 切安全区布局 */
 .page {
   width: 100%;
   height: 100%;
@@ -13,322 +14,10 @@
   flex-direction: column;
 }
 
-/* ---------- 首页 ---------- */
-/* 圆表：所有分区用百分比，避免 466/454 高度下固定 px 相加溢出。
-   横向统一收在圆心安全带内，四角不贴屏幕边。 */
-.hero {
-  width: 100%;
-  height: 40%;
-  background-color: #111c34;
-  border-radius: 32px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.t1 {
-  font-size: 38px;
-  color: #f4f7ff;
-}
-
-.accent {
-  width: 48px;
-  height: 6px;
-  background-color: #3f7dff;
-  border-radius: 3px;
-  margin-top: 14px;
-}
-
-.t2 {
-  font-size: 14px;
-  color: #7f92b8;
-  margin-top: 14px;
-}
-
-.homeBody {
-  width: 100%;
-  height: 60%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.btn {
-  width: 70%;
-  height: 74px;
-  background-color: #3f7dff;
-  border-radius: 26px;
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.btnT {
-  font-size: 24px;
-  color: #ffffff;
-}
-
-.btn2 {
-  width: 56%;
-  height: 56px;
-  background-color: #15203a;
-  border-radius: 24px;
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.btn2T {
-  font-size: 16px;
-  color: #9fb0d4;
-}
-
-/* 设置页「返回」：圆屏下 56% 宽的按钮下角会超出圆形可视区，收窄到 48% */
-.btnBack {
-  width: 48%;
-  height: 56px;
-  background-color: #15203a;
-  border-radius: 24px;
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.btn3 {
-  width: 48%;
-  height: 48px;
-  border-radius: 22px;
-  margin-top: 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.btn3T {
-  font-size: 15px;
-  color: #6b7d9e;
-}
-
-.tip {
-  width: 54%;
-  font-size: 12px;
-  color: #4e5d7d;
-  text-align: center;
-  margin-top: 16px;
-}
-
-/* ---------- 答题 ---------- */
-.topRow {
-  width: 66%;
-  margin-left: 17%;
-  height: 9%;
-  margin-top: 14%;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.tleft {
-  width: 60%;
-  height: 30px;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-
-.prog {
-  font-size: 15px;
-  color: #8fa1c6;
-}
-
-.tag {
-  width: 52px;
-  height: 24px;
-  background-color: #1a2a4d;
-  border-radius: 12px;
-  margin-left: 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.tagT {
-  font-size: 12px;
-  color: #93b0e8;
-}
-
-.quit {
-  width: 84px;
-  height: 38px;
-  background-color: #15203a;
-  border-radius: 19px;
-  margin-right: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.quitT {
-  font-size: 15px;
-  color: #9fb0d4;
-}
-
-.pbarWrap {
-  width: 100%;
-  height: 2%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.pbar {
-  width: 70%;
-  height: 6px;
-  background-color: #16203a;
-  border-radius: 3px;
-  margin-left: 15%;
-}
-
 .pfill {
   height: 6px;
   background-color: #3f7dff;
   border-radius: 3px;
-}
-
-.qArea {
-  width: 100%;
-  height: 26%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.material {
-  width: 70%;
-  font-size: 11px;
-  color: #7b8db2;
-  margin-bottom: 6px;
-}
-
-.stem {
-  width: 70%;
-  font-size: 16px;
-  color: #eef2ff;
-}
-
-.fb {
-  width: 70%;
-  font-size: 15px;
-  text-align: center;
-  margin-bottom: 6px;
-}
-
-.expT {
-  width: 70%;
-  font-size: 11px;
-  color: #b9c6e2;
-}
-
-.optArea {
-  width: 100%;
-  height: 32.6%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.opt {
-  width: 68%;
-  height: 33px;
-  background-color: #18233d;
-  border-radius: 16px;
-  margin-bottom: 4px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.optT {
-  margin-left: 12px;
-  font-size: 14px;
-  color: #dfe7fb;
-}
-
-.ft {
-  width: 100%;
-  height: 16.4%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: center;
-}
-
-.next {
-  width: 42%;
-  height: 44px;
-  background-color: #3f7dff;
-  border-radius: 22px;
-  margin-top: 2px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.nextT {
-  font-size: 17px;
-  color: #ffffff;
-}
-
-.hint {
-  font-size: 12px;
-  color: #4d5b78;
-  margin-top: 18px;
-}
-
-/* ---------- 结算 ---------- */
-.hero2 {
-  width: 100%;
-  height: 42%;
-  background-color: #111c34;
-  border-radius: 32px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.label {
-  font-size: 14px;
-  color: #7f92b8;
-}
-
-.big {
-  font-size: 52px;
-  color: #f4f7ff;
-  margin-top: 2px;
-}
-
-.accWrap {
-  width: 60%;
-  height: 8px;
-  background-color: #1b2740;
-  border-radius: 4px;
-  margin-top: 12px;
 }
 
 .accFill {
@@ -337,175 +26,241 @@
   border-radius: 4px;
 }
 
-.sub {
-  font-size: 15px;
-  color: #93a5c9;
-  margin-top: 12px;
-}
-
-.grade {
-  font-size: 17px;
-  color: #5b93ff;
-  margin-top: 6px;
-}
-
-.doneBody {
-  width: 100%;
-  height: 58%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-/* ---------- 错题回顾 ---------- */
-.revArea {
-  width: 100%;
-  height: 55%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.rStem {
-  width: 70%;
-  font-size: 14px;
-  color: #e8eefc;
-}
-
-.rAns {
-  width: 70%;
-  font-size: 13px;
-  color: #ffb3bd;
-  margin-top: 12px;
-}
-
-.rExp {
-  width: 70%;
-  font-size: 12px;
-  color: #a9b8d8;
-  margin-top: 10px;
-}
-
-.revFt {
-  width: 60%;
-  margin-left: 20%;
-  height: 22%;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.pager {
-  width: 44%;
-  height: 44px;
-  background-color: #15203a;
-  border-radius: 22px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.pagerT {
-  font-size: 15px;
-  color: #9fb0d4;
-}
-
-/* ---------- 设置 ---------- */
-.setHd {
-  width: 100%;
-  height: 10%;
-  background-color: #111c34;
-  border-radius: 28px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.setHdT {
-  font-size: 21px;
-  color: #f4f7ff;
-}
-
-.setBody {
-  width: 100%;
-  height: 90%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.lb {
-  width: 68%;
-  font-size: 12px;
-  color: #7f92b8;
-  margin-top: 24px;
-  margin-bottom: 6px;
-}
-
 .lb2 {
   margin-top: 18px;
-}
-
-.chips {
-  width: 70%;
-  height: 46px;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-}
-
-.chip {
-  width: 30%;
-  height: 46px;
-  background-color: #15203a;
-  border-radius: 18px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
 }
 
 .chipHalf {
   width: 48%;
 }
 
-.chipT {
-  font-size: 17px;
-  color: #9fb0d4;
-}
-
-.infoT {
-  width: 70%;
-  font-size: 12px;
-  color: #6b7a99;
-  text-align: center;
-  margin-top: 14px;
-}
-
-.infoT2 {
-  width: 70%;
-  font-size: 11px;
-  color: #4a5878;
-  text-align: center;
-  margin-top: 6px;
-}
-
-.author {
-  width: 70%;
-  font-size: 11px;
-  color: #3f7dff;
-  text-align: center;
-  margin-top: 8px;
-  margin-bottom: 4px;
-}
-
-/* 表冠：1x1 隐藏 slider */
 .crown {
   width: 1px;
   height: 1px;
+}
+
+.hero { width: 100%; height: 44%; background-color: #111c34; border-radius: 32px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.t1 { font-size: 44px; color: #f4f7ff; }
+
+.accent { width: 52px; height: 8px; background-color: #3f7dff; border-radius: 3px; margin-top: 16px; }
+
+.t2 { font-size: 16px; color: #7f92b8; margin-top: 14px; }
+
+.homeBody { width: 100%; height: 56%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.btn { width: 86%; height: 76px; background-color: #3f7dff; border-radius: 26px; margin-top: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.btnT { font-size: 28px; color: #ffffff; }
+
+.btn2 { width: 86%; height: 60px; background-color: #15203a; border-radius: 24px; margin-top: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.btn2T { font-size: 19px; color: #9fb0d4; }
+
+.btnBack { width: 86%; height: 60px; background-color: #15203a; border-radius: 24px; margin-top: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.btn3 { width: 86%; height: 52px; border-radius: 22px; margin-top: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.btn3T { font-size: 17px; color: #6b7d9e; }
+
+.tip { width: 86%; font-size: 14px; color: #4e5d7d; text-align: center; margin-top: 16px; }
+
+.topRow { width: 88%; margin-left: 6%; margin-top: 12px; height: 40px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; }
+
+.tleft { width: 60%; height: 34px; display: flex; flex-direction: row; align-items: center; margin-left: 0%; }
+
+.prog { font-size: 17px; color: #8fa1c6; }
+
+.tag { width: 66px; height: 26px; background-color: #1a2a4d; border-radius: 13px; margin-left: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.tagT { font-size: 13px; color: #93b0e8; }
+
+.quit { width: 20%; height: 34px; background-color: #15203a; border-radius: 17px; margin-right: 0%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.quitT { font-size: 16px; color: #9fb0d4; }
+
+.pbarWrap { width: 100%; height: 2.5%; display: flex; flex-direction: column; justify-content: center; }
+
+.pbar { width: 88%; height: 6px; background-color: #16203a; border-radius: 3px; margin-left: 6%; }
+
+.qArea { width: 90%; margin-left: 5%; height: 37%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.material { width: 100%; font-size: 12px; color: #7b8db2; margin-bottom: 6px; }
+
+.stem { width: 100%; font-size: 17px; color: #eef2ff; }
+
+.fb { width: 100%; font-size: 16px; text-align: center; margin-bottom: 4px; }
+
+.expT { width: 100%; font-size: 12px; color: #b9c6e2; }
+
+.optArea { width: 100%; height: 34%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.opt { width: 90%; height: 40px; background-color: #18233d; border-radius: 20px; margin-bottom: 4px; display: flex; flex-direction: column; justify-content: center; }
+
+.optT { margin-left: 14px; font-size: 16px; color: #dfe7fb; }
+
+.ft { width: 100%; height: 10%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.next { width: 82%; height: 48px; background-color: #3f7dff; border-radius: 24px; margin-top: 2px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.nextT { font-size: 20px; color: #ffffff; }
+
+.hint { font-size: 13px; color: #4d5b78; margin-top: 4px; }
+
+.hero2 { width: 100%; height: 45%; background-color: #111c34; border-radius: 32px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.label { font-size: 15px; color: #7f92b8; }
+
+.big { font-size: 56px; color: #f4f7ff; margin-top: 4px; }
+
+.accWrap { width: 60%; height: 8px; background-color: #1b2740; border-radius: 4px; margin-top: 10px; }
+
+.sub { font-size: 16px; color: #93a5c9; margin-top: 10px; }
+
+.grade { font-size: 18px; color: #5b93ff; margin-top: 6px; }
+
+.doneBody { width: 100%; height: 55%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.revArea { width: 88%; margin-left: 6%; height: 59%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.rStem { width: 100%; font-size: 17px; color: #e8eefc; }
+
+.rAns { width: 100%; font-size: 15px; color: #ffb3bd; margin-top: 10px; }
+
+.rExp { width: 100%; font-size: 14px; color: #a9b8d8; margin-top: 8px; }
+
+.revFt { width: 88%; margin-left: 6%; height: 18%; display: flex; flex-direction: row; justify-content: space-between; align-items: center; }
+
+.pager { width: 46%; height: 52px; background-color: #15203a; border-radius: 26px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.pagerT { font-size: 17px; color: #9fb0d4; }
+
+.setHd { width: 100%; height: 15%; background-color: #111c34; border-radius: 28px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.setHdT { font-size: 24px; color: #f4f7ff; }
+
+.setBody { width: 100%; height: 85%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+.lb { width: 86%; font-size: 14px; color: #7f92b8; margin-top: 10px; margin-bottom: 8px; }
+
+.chips { width: 86%; height: 50px; display: flex; flex-direction: row; justify-content: space-between; }
+
+.chip { width: 30%; height: 50px; background-color: #15203a; border-radius: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.chipT { font-size: 19px; color: #9fb0d4; }
+
+.infoT { width: 86%; font-size: 14px; color: #6b7a99; text-align: center; margin-top: 14px; }
+
+.infoT2 { width: 86%; font-size: 13px; color: #4a5878; text-align: center; margin-top: 6px; }
+
+.author { width: 86%; font-size: 13px; color: #3f7dff; text-align: center; margin-top: 10px; margin-bottom: 6px; }
+
+/* ===== 圆屏覆盖（round-screen:true） ===== */
+@media screen and (round-screen: true) {
+  .hero { width: 100%; height: 40%; background-color: #111c34; border-radius: 32px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .t1 { font-size: 38px; color: #f4f7ff; }
+  .accent { width: 48px; height: 6px; background-color: #3f7dff; border-radius: 3px; margin-top: 14px; }
+  .t2 { font-size: 14px; color: #7f92b8; margin-top: 14px; }
+}
+
+@media screen and (round-screen: true) {
+  .homeBody { width: 100%; height: 60%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .btn { width: 70%; height: 74px; background-color: #3f7dff; border-radius: 26px; margin-top: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .btnT { font-size: 24px; color: #ffffff; }
+}
+
+@media screen and (round-screen: true) {
+  .btn2 { width: 56%; height: 56px; background-color: #15203a; border-radius: 24px; margin-top: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .btn2T { font-size: 16px; color: #9fb0d4; }
+  .btnBack { width: 48%; height: 56px; background-color: #15203a; border-radius: 24px; margin-top: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+}
+
+@media screen and (round-screen: true) {
+  .btn3 { width: 48%; height: 48px; border-radius: 22px; margin-top: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .btn3T { font-size: 15px; color: #6b7d9e; }
+  .tip { width: 54%; font-size: 12px; color: #4e5d7d; text-align: center; margin-top: 16px; }
+}
+
+@media screen and (round-screen: true) {
+  .topRow { width: 66%; margin-left: 17%; margin-top: 14%; height: 9%; display: flex; flex-direction: row; align-items: center; justify-content: space-between; }
+  .tleft { width: 60%; height: 30px; display: flex; flex-direction: row; align-items: center; margin-left: 0%; }
+  .prog { font-size: 15px; color: #8fa1c6; }
+}
+
+@media screen and (round-screen: true) {
+  .tag { width: 52px; height: 24px; background-color: #1a2a4d; border-radius: 12px; margin-left: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .tagT { font-size: 12px; color: #93b0e8; }
+  .quit { width: 84px; height: 38px; background-color: #15203a; border-radius: 19px; margin-right: 0%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+}
+
+@media screen and (round-screen: true) {
+  .quitT { font-size: 15px; color: #9fb0d4; }
+  .pbarWrap { width: 100%; height: 2%; display: flex; flex-direction: column; justify-content: center; }
+  .pbar { width: 70%; height: 6px; background-color: #16203a; border-radius: 3px; margin-left: 15%; }
+  .qArea { width: 100%; margin-left: 0%; height: 26%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+}
+
+@media screen and (round-screen: true) {
+  .material { width: 70%; font-size: 11px; color: #7b8db2; margin-bottom: 6px; }
+  .stem { width: 70%; font-size: 16px; color: #eef2ff; }
+  .fb { width: 70%; font-size: 15px; text-align: center; margin-bottom: 6px; }
+  .expT { width: 70%; font-size: 11px; color: #b9c6e2; }
+  .optArea { width: 100%; height: 32.6%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+}
+
+@media screen and (round-screen: true) {
+  .opt { width: 68%; height: 33px; background-color: #18233d; border-radius: 16px; margin-bottom: 4px; display: flex; flex-direction: column; justify-content: center; }
+  .optT { margin-left: 12px; font-size: 14px; color: #dfe7fb; }
+  .ft { width: 100%; height: 16.4%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; }
+}
+
+@media screen and (round-screen: true) {
+  .next { width: 42%; height: 44px; background-color: #3f7dff; border-radius: 22px; margin-top: 2px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .nextT { font-size: 17px; color: #ffffff; }
+  .hint { font-size: 12px; color: #4d5b78; margin-top: 18px; }
+}
+
+@media screen and (round-screen: true) {
+  .hero2 { width: 100%; height: 42%; background-color: #111c34; border-radius: 32px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .label { font-size: 14px; color: #7f92b8; }
+  .big { font-size: 52px; color: #f4f7ff; margin-top: 2px; }
+  .accWrap { width: 60%; height: 8px; background-color: #1b2740; border-radius: 4px; margin-top: 12px; }
+  .sub { font-size: 15px; color: #93a5c9; margin-top: 12px; }
+}
+
+@media screen and (round-screen: true) {
+  .grade { font-size: 17px; color: #5b93ff; margin-top: 6px; }
+  .doneBody { width: 100%; height: 58%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .revArea { width: 100%; margin-left: 0%; height: 55%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .rStem { width: 70%; font-size: 14px; color: #e8eefc; }
+}
+
+@media screen and (round-screen: true) {
+  .rAns { width: 70%; font-size: 13px; color: #ffb3bd; margin-top: 12px; }
+  .rExp { width: 70%; font-size: 12px; color: #a9b8d8; margin-top: 10px; }
+  .revFt { width: 60%; margin-left: 20%; height: 22%; display: flex; flex-direction: row; justify-content: space-between; align-items: flex-start; }
+}
+
+@media screen and (round-screen: true) {
+  .pager { width: 44%; height: 44px; background-color: #15203a; border-radius: 22px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .pagerT { font-size: 15px; color: #9fb0d4; }
+  .setHd { width: 100%; height: 10%; background-color: #111c34; border-radius: 28px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .setHdT { font-size: 21px; color: #f4f7ff; }
+}
+
+@media screen and (round-screen: true) {
+  .setBody { width: 100%; height: 90%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+  .lb { width: 68%; font-size: 12px; color: #7f92b8; margin-top: 24px; margin-bottom: 6px; }
+  .chips { width: 70%; height: 46px; display: flex; flex-direction: row; justify-content: space-between; }
+}
+
+@media screen and (round-screen: true) {
+  .chip { width: 30%; height: 46px; background-color: #15203a; border-radius: 18px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .chipT { font-size: 17px; color: #9fb0d4; }
+  .infoT { width: 70%; font-size: 12px; color: #6b7a99; text-align: center; margin-top: 14px; }
+  .infoT2 { width: 70%; font-size: 11px; color: #4a5878; text-align: center; margin-top: 6px; }
+}
+
+@media screen and (round-screen: true) {
+  .author { width: 70%; font-size: 11px; color: #3f7dff; text-align: center; margin-top: 8px; margin-bottom: 4px; }
 }

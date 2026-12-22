@@ -291,7 +291,7 @@ export default {
 
         this.progText = (this.idx + 1) + ' / ' + this.qs.length;
         this.nextLabel = (this.idx + 1 >= this.qs.length) ? '查看成绩' : '下一题';
-        this.barW = Math.round(this.idx / this.qs.length * 100) + '%';
+        this.barW = Math.round((this.idx + 1) / this.qs.length * 100) + '%';
     },
 
     /* ---------- 作答 ---------- */
@@ -374,21 +374,6 @@ export default {
         this.qsMode = '';
     },
 
-    tapAgain: function () {
-        vibrate('soft');
-        var self = this;
-        this.vDone = false;
-        drawQuestions(function (err, qs) {
-            if (err || !qs || !qs.length) {
-                self.vHome = true;
-                self.tip = '题库读取失败';
-                return;
-            }
-            self.qs = qs;
-            self.qsMode = getCfg().difficulty;
-            self.beginRound();
-        });
-    },
 
     tapHome: function () {
         var wasSet = this.vSet;
